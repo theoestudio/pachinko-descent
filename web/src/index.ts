@@ -2,6 +2,8 @@
  * pachinko.twinspear.com
  *
  *   GET  /*            the Godot web build (static assets, see scripts/stage.ts)
+ *   GET  /music/*      music tracks, cut to byte ranges here (src/ranged.ts)
+ *   GET  /ambient/*    ambience beds, plain static assets under hashed names
  *   GET  /index.wasm   the engine, stored pre-gzipped: at ~40 MB it is over the
  *                      25 MiB per-asset limit, ~10 MB compressed is under it
  *   POST /api/run      one coarse, identifier-free row per finished run; the reply
