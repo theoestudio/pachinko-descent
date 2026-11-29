@@ -38,7 +38,7 @@ export: import ## Web export into build/web
 	-$(GODOT) --headless --export-release "Web" build/web/index.html >/dev/null 2>&1
 	@test -s build/web/index.wasm && test -s build/web/index.pck && echo "exported build/web"
 
-sounds: ## Re-render assets/audio from tools/make-sounds.py
+sounds: ## Re-render synth effects that have no picked take (none today)
 	python3 tools/make-sounds.py
 
 MUSIC_SRC ?= $(HOME)/Rime/pachinko/music

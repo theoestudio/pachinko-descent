@@ -1,6 +1,7 @@
 extends Node
-## Sound effects and music. Every file in assets/audio is rendered by
-## tools/make-sounds.py; rerun that instead of editing the audio by hand.
+## Sound effects and music. Every file in assets/audio is an ElevenLabs take picked by
+## ear and installed by tools/sfx-install.py, with its provenance in tools/sfx-provenance/;
+## replace one through that pipeline instead of editing the audio by hand.
 ##
 ## Music is Suno tracks served by the site (web/music, listed in data/music.json by
 ## tools/encode-music.py), fetched one at a time so the .pck stays small and a player

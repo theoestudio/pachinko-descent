@@ -60,7 +60,8 @@ and the repo was renamed from `space-invaders` to `pachinko-descent` on 2026-11-
 | `scripts/autoload/` | Local profile (settings, records), sound, music and ambience, and the one telemetry call. |
 | `shaders/` | The starfield behind the cabinet. |
 | `tests/` | Headless sim tests, autopilot balance runs and a screenshot harness. |
-| `tools/make-sounds.py` | Renders every sound effect from code. |
+| `tools/make-sounds.py` | The original synthesized effects; it skips every effect with a provenance record, so it writes nothing while all 25 are picked takes. |
+| `tools/render-sfx.py`, `tools/sfx-*.py` | ElevenLabs pipeline: render takes from a manifest, screen them (CLAP, harshness), finish and tone-match them, build the review page, install the picks. |
 | `tools/encode-music.py` | Encodes the music tracks into `web/music/` and lists them in `data/music.json`: synthwave during runs, vaporwave on the menu and results. The game fetches one track at a time from the site. |
 | `web/` | Cloudflare Worker: serves the web export, records finished runs in D1 and answers each with the leaderboard. |
 | `web/ambient/` | Ambience beds served by the site under hashed names and listed per set in `data/ambient.json`; `Sfx.ambient(set)` fetches each bed while the one before it plays. Empty until the first set lands. |
@@ -85,6 +86,12 @@ the moment it lands. Long audio (music, ambience beds, room tone, loop layers) i
 by the site from `web/music` and `web/ambient` and fetched when it is about to play, so
 the download stays small; `make test` fails on packed audio over 6 s.
 
+Sound effects are ElevenLabs takes (`eleven_text_to_sound_v3`) picked by ear, each
+finished and tone-matched to the synthesized clip it replaced. `tools/sfx-provenance/`
+records where each one came from (prompt, model, date, request id, finish settings), and
+`tools/sfx-manifests/` holds every sweep's prompts and picks. The raw takes live outside
+the repo in `~/Rime/pachinko/sfx`.
+
 Changing anything in `Tune`, `Board`, `Reels` or `Sim` changes every daily run from
 then on. Run `make selfplay` to see what it does to the cash-out curve.
 When a change makes payouts incomparable with the old ones, bump `Tune.RULES` and
@@ -104,5 +111,6 @@ in the browser.
 
 ## Credits
 
-Code and sound by Nathaniel Inman, MIT licensed. Fonts: Bungee and Outfit, both
+Code by Nathaniel Inman, MIT licensed. Sound effects generated with ElevenLabs
+(see `tools/sfx-provenance/`). Fonts: Bungee and Outfit, both
 under the SIL Open Font License (`fonts/`).
