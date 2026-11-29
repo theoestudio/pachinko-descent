@@ -1,0 +1,31 @@
+{
+ "effect": "reach",
+ "installed": "2026-11-29",
+ "picked_by": "Nate, by ear",
+ "round": "1",
+ "candidate": "reach new 6",
+ "finish": {
+  "tool": "tools/sfx-finish.py",
+  "match": true,
+  "cap": 1.0
+ },
+ "source": {
+  "take": "reach-b_3",
+  "render": {
+   "id": "reach-b",
+   "key": "reach",
+   "take": 3,
+   "request": {
+    "text": "rising whistle, wavering, short",
+    "model_id": "eleven_text_to_sound_v3",
+    "loop": false,
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "output_format": "wav_48000"
+   },
+   "rendered": "2026-11-29T21:44:58+00:00",
+   "request_id": null,
+   "character_cost": "11"
+  }
+ }
+}

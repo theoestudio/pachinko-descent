@@ -1,0 +1,31 @@
+{
+ "effect": "prize",
+ "installed": "2026-11-29",
+ "picked_by": "Nate, by ear",
+ "round": "1",
+ "candidate": "prize new 7",
+ "finish": {
+  "tool": "tools/sfx-finish.py",
+  "match": true,
+  "cap": 1.0
+ },
+ "source": {
+  "take": "prize-c_1",
+  "render": {
+   "id": "prize-c",
+   "key": "prize",
+   "take": 1,
+   "request": {
+    "text": "slot machine small win, bells, short jingle",
+    "model_id": "eleven_text_to_sound_v3",
+    "loop": false,
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "output_format": "wav_48000"
+   },
+   "rendered": "2026-11-29T21:45:07+00:00",
+   "request_id": null,
+   "character_cost": "11"
+  }
+ }
+}

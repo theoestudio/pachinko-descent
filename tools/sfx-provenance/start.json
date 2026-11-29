@@ -1,0 +1,31 @@
+{
+ "effect": "start",
+ "installed": "2026-11-29",
+ "picked_by": "Nate, by ear",
+ "round": "1",
+ "candidate": "start new 6",
+ "finish": {
+  "tool": "tools/sfx-finish.py",
+  "match": true,
+  "cap": 0.8
+ },
+ "source": {
+  "take": "start-b_3",
+  "render": {
+   "id": "start-b",
+   "key": "start",
+   "take": 3,
+   "request": {
+    "text": "vibraphone, two notes rising, soft, short",
+    "model_id": "eleven_text_to_sound_v3",
+    "loop": false,
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "output_format": "wav_48000"
+   },
+   "rendered": "2026-11-29T21:44:00+00:00",
+   "request_id": null,
+   "character_cost": "11"
+  }
+ }
+}

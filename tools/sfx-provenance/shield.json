@@ -1,0 +1,31 @@
+{
+ "effect": "shield",
+ "installed": "2026-11-29",
+ "picked_by": "Nate, by ear",
+ "round": "1",
+ "candidate": "shield new 2",
+ "finish": {
+  "tool": "tools/sfx-finish.py",
+  "match": true,
+  "cap": 0.9
+ },
+ "source": {
+  "take": "shield-a_2",
+  "render": {
+   "id": "shield-a",
+   "key": "shield",
+   "take": 2,
+   "request": {
+    "text": "force field ping, shimmer, soft, sci-fi game sound",
+    "model_id": "eleven_text_to_sound_v3",
+    "loop": false,
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "output_format": "wav_48000"
+   },
+   "rendered": "2026-11-29T21:43:29+00:00",
+   "request_id": null,
+   "character_cost": "11"
+  }
+ }
+}

@@ -1,0 +1,31 @@
+{
+ "effect": "fever",
+ "installed": "2026-11-29",
+ "picked_by": "Nate, by ear",
+ "round": "1",
+ "candidate": "fever new 5",
+ "finish": {
+  "tool": "tools/sfx-finish.py",
+  "match": true,
+  "cap": 2.4
+ },
+ "source": {
+  "take": "fever-b_2",
+  "render": {
+   "id": "fever-b",
+   "key": "fever",
+   "take": 2,
+   "request": {
+    "text": "slot machine big win fanfare, bells, glittering, short",
+    "model_id": "eleven_text_to_sound_v3",
+    "loop": false,
+    "duration_seconds": 2.5,
+    "prompt_influence": 0.5,
+    "output_format": "wav_48000"
+   },
+   "rendered": "2026-11-29T21:45:14+00:00",
+   "request_id": null,
+   "character_cost": "28"
+  }
+ }
+}

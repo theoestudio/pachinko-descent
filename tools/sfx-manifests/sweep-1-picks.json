@@ -1,0 +1,31 @@
+{
+ "round_file": "tools/sfx-manifests/sweep-1-round.json",
+ "candidates": "~/Rime/pachinko/sfx/all-1/shortlist.json",
+ "effects": {
+  "bust": "8",
+  "cashout": "9",
+  "catch": "9",
+  "clash": "4",
+  "clear": "5",
+  "dent": "9",
+  "drop": "1",
+  "dry": "8",
+  "fever": "5",
+  "fire": "2",
+  "hit": "8",
+  "jackpot": "9",
+  "kill": "8",
+  "pin": "4",
+  "pocket": "7",
+  "prize": "7",
+  "reach": "6",
+  "reel": "6",
+  "saucer": "1",
+  "select": "9",
+  "shield": "2",
+  "spin": "5",
+  "start": "6",
+  "tulip": "6",
+  "zap": "8"
+ }
+}

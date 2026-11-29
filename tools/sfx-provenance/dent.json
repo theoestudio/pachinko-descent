@@ -1,0 +1,31 @@
+{
+ "effect": "dent",
+ "installed": "2026-11-29",
+ "picked_by": "Nate, by ear",
+ "round": "1",
+ "candidate": "dent new 9",
+ "finish": {
+  "tool": "tools/sfx-finish.py",
+  "match": true,
+  "cap": 0.2
+ },
+ "source": {
+  "take": "dent-c_3",
+  "render": {
+   "id": "dent-c",
+   "key": "dent",
+   "take": 3,
+   "request": {
+    "text": "wooden block tap, hollow, short, game sound effect",
+    "model_id": "eleven_text_to_sound_v3",
+    "loop": false,
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "output_format": "wav_48000"
+   },
+   "rendered": "2026-11-29T21:43:07+00:00",
+   "request_id": null,
+   "character_cost": "11"
+  }
+ }
+}
