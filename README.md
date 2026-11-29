@@ -45,8 +45,10 @@ anywhere and drag: the launcher follows your finger and fires on its own.
 
 This repo started in 2016 as a small Space Invaders-style demo for my ion-cloud
 JavaScript library; that version is tagged
-[`v0-web-classic`](https://github.com/theoestudio/space-invaders/tree/v0-web-classic)
-and still served from the `github.io` branch. Pachinko Descent replaced it in 2026.
+[`v0-web-classic`](https://github.com/theoestudio/pachinko-descent/tree/v0-web-classic)
+and still served from the `github.io` branch at
+<https://theoestudio.github.io/pachinko-descent/>. Pachinko Descent replaced it in 2026,
+and the repo was renamed from `space-invaders` to `pachinko-descent` on 2026-11-29.
 
 ## Layout
 

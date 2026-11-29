@@ -2,7 +2,8 @@
 
 Godot 4.7.2, GDScript only, Compatibility renderer (the web export is the product).
 `web/` is a Cloudflare Worker (static assets + D1 ingest) deployed to pachinko.twinspear.com.
-The GitHub repo is still named `space-invaders` (theoestudio); the 2016 version is tag `v0-web-classic`.
+The GitHub repo is `theoestudio/pachinko-descent` (renamed from `space-invaders` on 2026-11-29);
+the 2016 version is tag `v0-web-classic`, served from the `github.io` branch.
 
 ## Rules for changes
 
