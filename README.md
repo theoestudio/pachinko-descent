@@ -55,12 +55,13 @@ and still served from the `github.io` branch. Pachinko Descent replaced it in 20
 | `scripts/core/` | The run as plain data: `Sim` (stepped at 60 Hz), `Board`, `Reels`, `Floors`, `Fixtures` (the cashier), `Daily`, `Tune` (every number) and the `Autopilot`. No nodes. |
 | `scripts/view/` | `Stage` draws a Sim in depth-sorted layers: the cabinet, the House, balls dropping into pockets, neon glow, effects and the in-board HUD, using 2.5D Cycles miniatures in `assets/art/`. |
 | `scripts/ui/` | Menu, pause, the cash-out choice, results and How to Play, built in code. |
-| `scripts/autoload/` | Local profile (settings, records), sound and music, and the one telemetry call. |
+| `scripts/autoload/` | Local profile (settings, records), sound, music and ambience, and the one telemetry call. |
 | `shaders/` | The starfield behind the cabinet. |
 | `tests/` | Headless sim tests, autopilot balance runs and a screenshot harness. |
 | `tools/make-sounds.py` | Renders every sound effect from code. |
 | `tools/encode-music.py` | Encodes the music tracks into `web/music/` and lists them in `data/music.json`: synthwave during runs, vaporwave on the menu and results. The game fetches one track at a time from the site. |
 | `web/` | Cloudflare Worker: serves the web export, records finished runs in D1 and answers each with the leaderboard. |
+| `web/ambient/` | Ambience beds served by the site under hashed names and listed per set in `data/ambient.json`; `Sfx.ambient(set)` fetches each bed while the one before it plays. Empty until the first set lands. |
 
 ## Working on it
 
@@ -68,7 +69,7 @@ Needs the standard (non-.NET) Godot 4.7.2 editor as `godot` with its web export
 templates installed, plus Node for `web/`.
 
 ```bash
-make test       # sim, board, reels, daily and telemetry checks, plus the Worker's tests
+make test       # sim, board, reels, daily, telemetry and packed-audio checks, plus the Worker's tests
 make selfplay   # autopilot at three skill levels: busts and payout per cash-out wave
 make shots      # screenshots of every screen at phone size, on a virtual display
 make music      # re-encode web/music from the Suno WAVs (MUSIC_SRC, default ~/Rime/pachinko/music)
@@ -76,6 +77,11 @@ make art        # re-render the 2.5D miniatures in assets/art/ via Blender Cycle
 make dev        # export and serve through the Worker on localhost:8787
 make deploy     # tests, export, then wrangler deploy
 ```
+
+Only short one-shot effects are packed into the .pck (`assets/audio`), so a tap sounds
+the moment it lands. Long audio (music, ambience beds, room tone, loop layers) is served
+by the site from `web/music` and `web/ambient` and fetched when it is about to play, so
+the download stays small; `make test` fails on packed audio over 6 s.
 
 Changing anything in `Tune`, `Board`, `Reels` or `Sim` changes every daily run from
 then on. Run `make selfplay` to see what it does to the cash-out curve.
