@@ -4,6 +4,10 @@ license-free. Run from the repo root: python3 tools/make-sounds.py
 
 Effects are 16-bit mono WAV. The music is Suno tracks fetched at run time; see
 tools/encode-music.py.
+
+Effects Nate picked from ElevenLabs takes have a record in tools/sfx-provenance/
+(tools/sfx-install.py writes it); this script leaves those files alone, so
+`make sounds` never writes over a picked take.
 """
 import wave
 from pathlib import Path
@@ -12,6 +16,7 @@ import numpy as np
 
 SR = 44100
 OUT = Path("assets/audio")
+PICKED = Path("tools/sfx-provenance")
 RNG = np.random.default_rng(21)
 
 
@@ -191,9 +196,16 @@ def sounds():
 
 
 def main():
+    wrote, kept = [], []
     for name, x in sounds().items():
+        if (PICKED / f"{name}.json").exists():
+            kept.append(name)
+            continue
         write_wav(f"{name}.wav", x)
-    print("wrote", sorted(p.name for p in OUT.iterdir()))
+        wrote.append(name)
+    print("wrote", sorted(wrote))
+    if kept:
+        print("kept picked takes", sorted(kept))
 
 
 if __name__ == "__main__":

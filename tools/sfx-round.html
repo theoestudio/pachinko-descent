@@ -1,0 +1,136 @@
+<title>__TITLE__</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+/* Layout: one column of cards, one per sound, each a short brief over a table of playable takes. */
+:root {
+  --bg: #f3f5f6; --panel: #ffffff; --fg: #15202a; --muted: #5d6b78; --line: #d8dee3; --accent: #0b7a8a; --hl: #eef7f8; --bad: #b3261e;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif; --body: "IBM Plex Sans", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0d1418; --panel: #141d23; --fg: #e3eaee; --muted: #8d9ba6; --line: #26333c; --accent: #4cc3d2; --hl: #12262b; --bad: #ff8a80; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0d1418; --panel: #141d23; --fg: #e3eaee; --muted: #8d9ba6; --line: #26333c; --accent: #4cc3d2; --hl: #12262b; --bad: #ff8a80; color-scheme: dark }
+* { box-sizing: border-box }
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 15px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 64px }
+main { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px }
+h1 { font-family: var(--display); font-size: 28px; margin: 0; text-wrap: balance }
+h3 { font-family: var(--mono); font-size: 15px; font-weight: 500; margin: 0 }
+p { margin: 0; max-width: 74ch }
+.lede { color: var(--muted); display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px }
+.status { font-family: var(--mono); font-size: 12px } .status.bad { color: var(--bad) }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; scroll-margin-top: 16px }
+.head { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline }
+.head .what { color: var(--muted); font-size: 13px } .head .mine { margin-left: auto; font-family: var(--mono); font-size: 12px; color: var(--accent) }
+.prev { font-size: 14px; color: var(--muted) } .prev b { color: var(--fg); font-weight: 500 }
+.changed { border-left: 2px solid var(--accent); padding-left: 10px }
+.prompt { font-size: 13px; color: var(--muted); max-width: 90ch } .prompt b { font-family: var(--mono); font-weight: 500; color: var(--fg); margin-right: 6px }
+.tw { overflow-x: auto }
+table { border-collapse: collapse; width: 100%; font-size: 13px; min-width: 600px }
+th { text-align: left; font-family: var(--mono); font-weight: 500; font-size: 11px; color: var(--muted); padding: 4px 8px; border-bottom: 1px solid var(--line) }
+th.r, td.num { text-align: right } td.num { font-family: var(--mono); font-variant-numeric: tabular-nums }
+td { padding: 4px 8px; border-bottom: 1px solid var(--line); vertical-align: middle }
+td.desc, td.hears { color: var(--muted) }
+th.pick, td.pick { width: 44px; text-align: center }
+td.pick input, .none input { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; margin: 0 }
+tr.take { cursor: pointer } tr.take:hover td { background: var(--hl) }
+tr.picked td { background: var(--hl) }
+tr[data-id="now"] td { color: var(--muted) } tr[data-id="now"] td.id { color: var(--fg) } tr.picked td.pick { box-shadow: inset 3px 0 0 var(--accent) }
+.play { display: inline-flex; align-items: center; gap: 7px; min-width: 120px; height: 30px; padding: 0 10px 0 8px; font: inherit; font-family: var(--mono); font-size: 12.5px;
+  color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 4px; cursor: pointer; white-space: nowrap }
+.play:hover { border-color: var(--accent) } .play:focus-visible, .improve:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px }
+.tri { width: 0; height: 0; border-left: 8px solid var(--accent); border-top: 5px solid transparent; border-bottom: 5px solid transparent }
+tr.on .play { background: var(--accent); border-color: var(--accent); color: var(--bg) } tr.on .tri { border: 0; width: 8px; height: 8px; background: var(--bg) }
+.none { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--muted); cursor: pointer }
+.improve-label { font-size: 13.5px; font-weight: 500 }
+.improve { width: 100%; font: inherit; font-size: 14px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); color: var(--fg); resize: vertical }
+.saved { font-family: var(--mono); font-size: 11.5px; color: var(--muted); min-height: 1em } .saved.bad { color: var(--bad) }
+</style>
+<main>
+<header class="lede">
+  <h1>__TITLE__</h1>
+  <p>The first row of each card is the sound in the game now; pick it to keep it. A card with no such row is a new sound: nothing plays there today, so "None of these" keeps it silent. Each new take plays finished by tools/sfx-finish.py: its own room cut off, its tone matched to the sound in the game now (much darker than a raw take), then levelled to it. Ambience beds are levelled on one shared floor instead and play quieter in the game, under the effects. Click a row to play it; click another to cut it off. Pick the best with the radio and say what should be better.</p>
+  <p>CLAP hears is the model's read of the raw render before the finish, for new takes only. It is a model, not ears.</p>
+  <p class="status" id="status">Loading your picks…</p>
+</header>
+__CARDS__
+</main>
+<script id="clips" type="application/json">__CLIPS__</script>
+<script>
+const CLIPS = JSON.parse(document.getElementById("clips").textContent);
+const SWEEP = __SWEEP__, TOTAL = __COUNT__;
+const KEYS = [...document.querySelectorAll("section.card")].map(s => s.id);
+let ctx = null, playing = null, db = null;
+const buffers = new Map(), picks = {}, timers = {};
+const statusEl = document.getElementById("status");
+
+function b64(src) { const s = atob(src.slice(src.indexOf(",") + 1)); const u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u.buffer; }
+function buffer(key, id) { const k = key + "/" + id; if (!buffers.has(k)) buffers.set(k, ctx.decodeAudioData(b64(CLIPS[key][id]))); return buffers.get(k); }
+function stop() { if (!playing) return; try { playing.node.stop(); } catch (e) {} playing.tr.classList.remove("on"); playing = null; }
+async function play(tr) {
+  const same = playing && playing.tr === tr; stop(); if (same) return;
+  if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); for (const k in CLIPS) for (const i in CLIPS[k]) buffer(k, i).catch(() => {}); }
+  if (ctx.state === "suspended") await ctx.resume();
+  const { key, id } = tr.dataset;
+  const node = ctx.createBufferSource(); node.buffer = await buffer(key, id); node.connect(ctx.destination);
+  node.onended = () => { if (playing && playing.node === node) stop(); };
+  playing = { node, tr }; tr.classList.add("on"); node.start();
+}
+document.querySelectorAll("tr.take").forEach(tr => tr.addEventListener("click", e => {
+  if (e.target.closest("td.pick")) return; e.preventDefault(); tr.querySelector(".play").focus({ preventScroll: true }); play(tr);
+}));
+document.addEventListener("keydown", e => {
+  const b = document.activeElement;
+  if (!b || !b.classList.contains("play")) { if (e.key === "Escape") stop(); return; }
+  const tr = b.closest("tr");
+  const step = e.key === "ArrowDown" ? tr.nextElementSibling : e.key === "ArrowUp" ? tr.previousElementSibling : null;
+  if (step) { step.querySelector(".play").focus(); e.preventDefault(); } else if (e.key === "Escape") stop();
+});
+
+function label(key, id) {
+  if (id === "none") return "none";
+  const tr = document.querySelector(`tr[data-key="${key}"][data-id="${id}"] .play`);
+  return tr ? tr.textContent.trim() : id;
+}
+function count() { return KEYS.filter(k => picks[k]?.pick || picks[k]?.note).length; }
+function show(key) {
+  const p = picks[key] || {};
+  document.querySelectorAll(`input[name="pick-${key}"]`).forEach(r => { r.checked = r.value === p.pick; r.closest("tr")?.classList.toggle("picked", r.checked); });
+  const n = document.getElementById("note-" + key); if (document.activeElement !== n) n.value = p.note || "";
+  document.getElementById("mine-" + key).textContent = p.pick ? "yours: " + label(key, p.pick) : "";
+  if (statusEl.dataset.ready) statusEl.textContent = `${count()} of ${TOTAL} answered. Picks save as you go.`;
+}
+async function save(key) {
+  const el = document.getElementById("saved-" + key), p = picks[key] || {};
+  if (!db) { try { localStorage.setItem("picks-" + SWEEP, JSON.stringify(picks)); } catch (e) {} el.textContent = "Saved in this browser only"; return; }
+  el.className = "saved"; el.textContent = "Saving…";
+  try {
+    await db.collection("picks").doc("s" + SWEEP + "-" + key).set({ sweep: SWEEP, key, pick: p.pick || null, note: p.note || "", at: new Date().toISOString() });
+    el.textContent = "Saved";
+  } catch (e) { el.className = "saved bad"; el.textContent = e && e.code === "invalid_argument" ? "This view can't save picks" : "Couldn't save, try again"; }
+}
+KEYS.forEach(key => {
+  document.querySelectorAll(`input[name="pick-${key}"]`).forEach(r => r.addEventListener("change", () => {
+    (picks[key] ||= {}).pick = r.value; show(key); save(key);
+    if (r.value !== "none") document.getElementById("note-" + key).focus({ preventScroll: true });
+  }));
+  const n = document.getElementById("note-" + key);
+  n.addEventListener("input", () => { (picks[key] ||= {}).note = n.value.trim(); clearTimeout(timers[key]); timers[key] = setTimeout(() => { timers[key] = null; save(key); show(key); }, 900); });
+  n.addEventListener("blur", () => { if (timers[key]) { clearTimeout(timers[key]); timers[key] = null; save(key); show(key); } });
+});
+(async () => {
+  const t = setTimeout(() => { statusEl.className = "status bad"; statusEl.textContent = "Your picks can't be reached yet"; }, 10000);
+  try { db = await window.claude?.use?.("db"); } catch (e) { db = null; }
+  if (!db) {
+    clearTimeout(t);
+    try { Object.assign(picks, JSON.parse(localStorage.getItem("picks-" + SWEEP) || "{}")); } catch (e) {}
+    statusEl.textContent = "Picks will stay in this browser"; KEYS.forEach(show); return;
+  }
+  db.collection("picks").onSnapshot(snap => {
+    snap.docs.forEach(d => { const v = d.data(); if (v && String(v.sweep) === String(SWEEP) && KEYS.includes(v.key)) { picks[v.key] = { pick: v.pick, note: v.note }; show(v.key); } });
+    if (!snap.metadata.fromCache) { clearTimeout(t); statusEl.className = "status"; statusEl.dataset.ready = "1"; statusEl.textContent = `${count()} of ${TOTAL} answered. Picks save as you go.`; }
+  }, () => { clearTimeout(t); statusEl.className = "status bad"; statusEl.textContent = "Your picks stopped syncing"; });
+})();
+</script>
