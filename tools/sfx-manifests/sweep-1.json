@@ -1,0 +1,1358 @@
+[
+ {
+  "id": "pin-a",
+  "key": "pin",
+  "sweep": 1,
+  "what": "A ball glancing off a board pin, many per second, -22 to -11 dB (now: a tiny metal tick)",
+  "prompt": "steel ball, brass pin, single tink, tiny, metallic, close, short",
+  "duration": 1.0,
+  "model": "eleven_text_to_sound_v3",
+  "prompt_influence": 0.5,
+  "takes": 3,
+  "caption": "a tiny metal tick of a ball on a pin",
+  "finish": {
+   "match": true,
+   "cap": 0.08
+  },
+  "allow": []
+ },
+ {
+  "id": "pin-b",
+  "key": "pin",
+  "sweep": 1,
+  "what": "A ball glancing off a board pin, many per second, -22 to -11 dB (now: a tiny metal tick)",
+  "prompt": "metal tick, tiny, single, light, close, game sound effect",
+  "duration": 1.0,
+  "model": "eleven_text_to_sound_v3",
+  "prompt_influence": 0.5,
+  "takes": 3,
+  "caption": "a tiny metal tick of a ball on a pin",
+  "finish": {
+   "match": true,
+   "cap": 0.08
+  },
+  "allow": []
+ },
+ {
+  "id": "pin-c",
+  "key": "pin",
+  "sweep": 1,
+  "what": "A ball glancing off a board pin, many per second, -22 to -11 dB (now: a tiny metal tick)",
+  "prompt": "pachinko ball, pin click, small, bright, short",
+  "duration": 1.0,
+  "model": "eleven_text_to_sound_v3",
+  "prompt_influence": 0.5,
+  "takes": 3,
+  "caption": "a tiny metal tick of a ball on a pin",
+  "finish": {
+   "match": true,
+   "cap": 0.08
+  },
+  "allow": []
+ },
+ {
+  "id": "fire-a",
+  "key": "fire",
+  "sweep": 1,
+  "what": "The player's shot, constant (now: a short falling square pew)",
+  "prompt": "laser shot, short, soft, retro arcade game sound effect",
+  "duration": 1.0,
+  "model": "eleven_text_to_sound_v3",
+  "prompt_influence": 0.5,
+  "takes": 3,
+  "caption": "a short soft shot",
+  "finish": {
+   "match": true,
+   "cap": 0.2
+  },
+  "allow": []
+ },
+ {
+  "id": "fire-b",
+  "key": "fire",
+  "sweep": 1,
+  "what": "The player's shot, constant (now: a short falling square pew)",
+  "prompt": "pew, small blaster, quick, light, video game sound",
+  "duration": 1.0,
+  "model": "eleven_text_to_sound_v3",
+  "prompt_influence": 0.5,
+  "takes": 3,
+  "caption": "a short soft shot",
+  "finish": {
+   "match": true,
+   "cap": 0.2
+  },
+  "allow": []
+ },
+ {
+  "id": "fire-c",
+  "key": "fire",
+  "sweep": 1,
+  "what": "The player's shot, constant (now: a short falling square pew)",
+  "prompt": "ball launcher, spring snap, short puff, metal click, game sound effect",
+  "duration": 1.0,
+  "model": "eleven_text_to_sound_v3",
+  "prompt_influence": 0.5,
+  "takes": 3,
+  "caption": "a short soft shot",
+  "finish": {
+   "match": true,
+   "cap": 0.2
+  },
+  "allow": []
+ },
+ {
+  "id": "dry-a",
+  "key": "dry",
+  "sweep": 1,
+  "what": "Firing with an empty tray (now: a dull knock)",
+  "prompt": "empty click, dry fire, small mechanical click, muted, short",
+  "duration": 1.0,
+  "model": "eleven_text_to_sound_v3",
+  "prompt_influence": 0.5,
+  "takes": 3,
+  "caption": "a dull empty click",
+  "finish": {
+   "match": true,
+   "cap": 0.1
+  },
+  "allow": []
+ },
+ {
+  "id": "dry-b",
+  "key": "dry",
+  "sweep": 1,
+  "what": "Firing with an empty tray (now: a dull knock)",
+  "prompt": "lever click, hollow, muted, short",
+  "duration": 1.0,
+  "model": "eleven_text_to_sound_v3",
+  "prompt_influence": 0.5,
+  "takes": 3,
+  "caption": "a dull empty click",
+  "finish": {
+   "match": true,
+   "cap": 0.1
+  },
+  "allow": []
+ },
+ {
+  "id": "dry-c",
+  "key": "dry",
+  "sweep": 1,
+  "what": "Firing with an empty tray (now: a dull knock)",
+  "prompt": "UI deny click, soft, muted, short",
+  "duration": 1.0,
+  "model": "eleven_text_to_sound_v3",
+  "prompt_influence": 0.5,
+  "takes": 3,
+  "caption": "a dull empty click",
+  "finish": {
+   "match": true,
+   "cap": 0.1
+  },
+  "allow": []
+ },
+ {
+  "id": "zap-a",
+  "key": "zap",
+  "sweep": 1,
+  "what": "A House piece fires, frequent, -14 dB (now: a low rising buzz)",
+  "prompt": "zap, low synth blip, rising, short, retro arcade sound",
+  "duration": 1.0,
+  "model": "eleven_text_to_sound_v3",
+  "prompt_influence": 0.5,
+  "takes": 3,
+  "caption": "a low buzzy zap",
+  "finish": {
+   "match": true,
+   "cap": 0.2
+  },
+  "allow": []
+ },
+ {
+  "id": "zap-b",
+  "key": "zap",
+  "sweep": 1,
+  "what": "A House piece fires, frequent, -14 dB (now: a low rising buzz)",
+  "prompt": "small laser zap, buzzy, soft, video game enemy shot",
+  "duration": 1.0,
+  "model": "eleven_text_to_sound_v3",
+  "prompt_influence": 0.5,
+  "takes": 3,
+  "caption": "a low buzzy zap",
+  "finish": {
+   "match": true,
+   "cap": 0.2
+  },
+  "allow": []
+ },
+ {
+  "id": "zap-c",
+  "key": "zap",
+  "sweep": 1,
+  "what": "A House piece fires, frequent, -14 dB (now: a low rising buzz)",
+  "prompt": "electric zap, quick, low, short, game sound effect",
+  "duration": 1.0,
+  "model": "eleven_text_to_sound_v3",
+  "prompt_influence": 0.5,
+  "takes": 3,
+  "caption": "a low buzzy zap",
+  "finish": {
+   "match": true,
+   "cap": 0.2
+  },
+  "allow": []
+ },
+ {
+  "id": "clash-a",
+  "key": "clash",
+  "sweep": 1,
+  "what": "The player's shot meets a House shot (now: a small metal clang)",
+  "prompt": "small metal clang, ping, short, game sound effect",
+  "duration": 1.0,
+  "model": "eleven_text_to_sound_v3",
+  "prompt_influence": 0.5,
+  "takes": 3,
+  "caption": "a small metal clang",
+  "finish": {
+   "match": true,
+   "cap": 0.3
+  },
+  "allow": []
+ },
+ {
+  "id": "clash-b",
+  "key": "clash",
+  "sweep": 1,
+  "what": "The player's shot meets a House shot (now: a small metal clang)",
+  "prompt": "bullet ricochet, metal ping, short",
+  "duration": 1.0,
+  "model": "eleven_text_to_sound_v3",
+  "prompt_influence": 0.5,
+  "takes": 3,
+  "caption": "a small metal clang",
+  "finish": {
+   "match": true,
+   "cap": 0.3
+  },
+  "allow": []
+ },
+ {
+  "id": "clash-c",
+  "key": "clash",
+  "sweep": 1,
+  "what": "The player's shot meets a House shot (now: a small metal clang)",
+  "prompt": "metallic clink, spark, quick, arcade sound",
+  "duration": 1.0,
+  "model": "eleven_text_to_sound_v3",
+  "prompt_influence": 0.5,
+  "takes": 3,
+  "caption": "a small metal clang",
+  "finish": {
+   "match": true,
+   "cap": 0.3
+  },
+  "allow": []
+ },
+ {
+  "id": "dent-a",
+  "key": "dent",
+  "sweep": 1,
+  "what": "A hit that dents a House piece without breaking it (now: a hollow knock)",
+  "prompt": "hollow knock, plastic, small, short, game hit sound",
+  "duration": 1.0,
+  "model": "eleven_text_to_sound_v3",
+  "prompt_influence": 0.5,
+  "takes": 3,
+  "caption": "a hollow plastic knock",
+  "finish": {
+   "match": true,
+   "cap": 0.2
+  },
+  "allow": []
+ },
+ {
+  "id": "dent-b",
+  "key": "dent",
+  "sweep": 1,
+  "what": "A hit that dents a House piece without breaking it (now: a hollow knock)",
+  "prompt": "poker chip clack, single, short, close",
+  "duration": 1.0,
+  "model": "eleven_text_to_sound_v3",
+  "prompt_influence": 0.5,
+  "takes": 3,
+  "caption": "a hollow plastic knock",
+  "finish": {
+   "match": true,
+   "cap": 0.2
+  },
+  "allow": []
+ },
+ {
+  "id": "dent-c",
+  "key": "dent",
+  "sweep": 1,
+  "what": "A hit that dents a House piece without breaking it (now: a hollow knock)",
+  "prompt": "wooden block tap, hollow, short, game sound effect",
+  "duration": 1.0,
+  "model": "eleven_text_to_sound_v3",
+  "prompt_influence": 0.5,
+  "takes": 3,
+  "caption": "a hollow plastic knock",
+  "finish": {
+   "match": true,
+   "cap": 0.2
+  },
+  "allow": []
+ },
+ {
+  "id": "kill-a",
+  "key": "kill",
+  "sweep": 1,
+  "what": "A House piece breaks (chip, die or card; pitched per kind) (now: a knock, falling tone and metal ring)",
+  "prompt": "poker chips shattering, clack, short, game sound effect",
+  "duration": 1.0,
+  "model": "eleven_text_to_sound_v3",
+  "prompt_influence": 0.5,
+  "takes": 3,
+  "caption": "a small arcade enemy break",
+  "finish": {
+   "match": true,
+   "cap": 0.45
+  },
+  "allow": []
+ },
+ {
+  "id": "kill-b",
+  "key": "kill",
+  "sweep": 1,
+  "what": "A House piece breaks (chip, die or card; pitched per kind) (now: a knock, falling tone and metal ring)",
+  "prompt": "retro arcade enemy explosion, small, soft, short",
+  "duration": 1.0,
+  "model": "eleven_text_to_sound_v3",
+  "prompt_influence": 0.5,
+  "takes": 3,
+  "caption": "a small arcade enemy break",
+  "finish": {
+   "match": true,
+   "cap": 0.45
+  },
+  "allow": []
+ },
+ {
+  "id": "kill-c",
+  "key": "kill",
+  "sweep": 1,
+  "what": "A House piece breaks (chip, die or card; pitched per kind) (now: a knock, falling tone and metal ring)",
+  "prompt": "plastic crack, pop, bright, short, game hit sound",
+  "duration": 1.0,
+  "model": "eleven_text_to_sound_v3",
+  "prompt_influence": 0.5,
+  "takes": 3,
+  "caption": "a small arcade enemy break",
+  "finish": {
+   "match": true,
+   "cap": 0.45
+  },
+  "allow": []
+ },
+ {
+  "id": "hit-a",
+  "key": "hit",
+  "sweep": 1,
+  "what": "The player is hit and spills balls (now: a low thump and a clatter of balls)",
+  "prompt": "steel balls spilling, clatter, scattering, close",
+  "duration": 1.2,
+  "model": "eleven_text_to_sound_v3",
+  "prompt_influence": 0.5,
+  "takes": 3,
+  "caption": "a thump and steel balls spilling",
+  "finish": {
+   "match": true,
+   "cap": 1.0
+  },
+  "allow": [
+   "noise"
+  ]
+ },
+ {
+  "id": "hit-b",
+  "key": "hit",
+  "sweep": 1,
+  "what": "The player is hit and spills balls (now: a low thump and a clatter of balls)",
+  "prompt": "marbles spilling on metal tray, clatter, short",
+  "duration": 1.2,
+  "model": "eleven_text_to_sound_v3",
+  "prompt_influence": 0.5,
+  "takes": 3,
+  "caption": "a thump and steel balls spilling",
+  "finish": {
+   "match": true,
+   "cap": 1.0
+  },
+  "allow": [
+   "noise"
+  ]
+ },
+ {
+  "id": "hit-c",
+  "key": "hit",
+  "sweep": 1,
+  "what": "The player is hit and spills balls (now: a low thump and a clatter of balls)",
+  "prompt": "player hit, low thump, power down, retro arcade game sound",
+  "duration": 1.2,
+  "model": "eleven_text_to_sound_v3",
+  "prompt_influence": 0.5,
+  "takes": 3,
+  "caption": "a thump and steel balls spilling",
+  "finish": {
+   "match": true,
+   "cap": 1.0
+  },
+  "allow": [
+   "noise"
+  ]
+ },
+ {
+  "id": "shield-a",
+  "key": "shield",
+  "sweep": 1,
+  "what": "A hit soaked up by a shield (now: three quick high metal notes)",
+  "prompt": "force field ping, shimmer, soft, sci-fi game sound",
+  "duration": 1.0,
+  "model": "eleven_text_to_sound_v3",
+  "prompt_influence": 0.5,
+  "takes": 3,
+  "caption": "a bright shield shimmer",
+  "finish": {
+   "match": true,
+   "cap": 0.9
+  },
+  "allow": [
+   "music"
+  ]
+ },
+ {
+  "id": "shield-b",
+  "key": "shield",
+  "sweep": 1,
+  "what": "A hit soaked up by a shield (now: three quick high metal notes)",
+  "prompt": "glockenspiel, three notes rising, quick, soft",
+  "duration": 1.0,
+  "model": "eleven_text_to_sound_v3",
+  "prompt_influence": 0.5,
+  "takes": 3,
+  "caption": "a bright shield shimmer",
+  "finish": {
+   "match": true,
+   "cap": 0.9
+  },
+  "allow": [
+   "music"
+  ]
+ },
+ {
+  "id": "shield-c",
+  "key": "shield",
+  "sweep": 1,
+  "what": "A hit soaked up by a shield (now: three quick high metal notes)",
+  "prompt": "shield hit, metallic shimmer, chime, bright, game sound effect",
+  "duration": 1.0,
+  "model": "eleven_text_to_sound_v3",
+  "prompt_influence": 0.5,
+  "takes": 3,
+  "caption": "a bright shield shimmer",
+  "finish": {
+   "match": true,
+   "cap": 0.9
+  },
+  "allow": [
+   "music"
+  ]
+ },
+ {
+  "id": "saucer-a",
+  "key": "saucer",
+  "sweep": 1,
+  "what": "The bonus saucer crosses the top, -8 dB (now: a warbling tone)",
+  "prompt": "UFO warble, oscillating synth tone, retro arcade, soft",
+  "duration": 1.0,
+  "model": "eleven_text_to_sound_v3",
+  "prompt_influence": 0.5,
+  "takes": 3,
+  "caption": "a warbling flying saucer",
+  "finish": {
+   "match": true,
+   "cap": 1.0
+  },
+  "allow": [
+   "music"
+  ]
+ },
+ {
+  "id": "saucer-b",
+  "key": "saucer",
+  "sweep": 1,
+  "what": "The bonus saucer crosses the top, -8 dB (now: a warbling tone)",
+  "prompt": "flying saucer hum, wobbling, sci-fi, game sound effect",
+  "duration": 1.0,
+  "model": "eleven_text_to_sound_v3",
+  "prompt_influence": 0.5,
+  "takes": 3,
+  "caption": "a warbling flying saucer",
+  "finish": {
+   "match": true,
+   "cap": 1.0
+  },
+  "allow": [
+   "music"
+  ]
+ },
+ {
+  "id": "saucer-c",
+  "key": "saucer",
+  "sweep": 1,
+  "what": "The bonus saucer crosses the top, -8 dB (now: a warbling tone)",
+  "prompt": "theremin warble, wavering, short",
+  "duration": 1.0,
+  "model": "eleven_text_to_sound_v3",
+  "prompt_influence": 0.5,
+  "takes": 3,
+  "caption": "a warbling flying saucer",
+  "finish": {
+   "match": true,
+   "cap": 1.0
+  },
+  "allow": [
+   "music"
+  ]
+ },
+ {
+  "id": "jackpot-a",
+  "key": "jackpot",
+  "sweep": 1,
+  "what": "The saucer is shot down, or a floor's House breaks (now: a bright arpeggio over a ball rattle)",
+  "prompt": "bell chime arpeggio, rising, bright, pretty, game reward sound",
+  "duration": 1.5,
+  "model": "eleven_text_to_sound_v3",
+  "prompt_influence": 0.5,
+  "takes": 3,
+  "caption": "a jackpot of bells and coins",
+  "finish": {
+   "match": true,
+   "cap": 1.2
+  },
+  "allow": [
+   "music",
+   "noise"
+  ]
+ },
+ {
+  "id": "jackpot-b",
+  "key": "jackpot",
+  "sweep": 1,
+  "what": "The saucer is shot down, or a floor's House breaks (now: a bright arpeggio over a ball rattle)",
+  "prompt": "coins pouring, payout, metal tray, short, casino",
+  "duration": 1.5,
+  "model": "eleven_text_to_sound_v3",
+  "prompt_influence": 0.5,
+  "takes": 3,
+  "caption": "a jackpot of bells and coins",
+  "finish": {
+   "match": true,
+   "cap": 1.2
+  },
+  "allow": [
+   "music",
+   "noise"
+  ]
+ },
+ {
+  "id": "jackpot-c",
+  "key": "jackpot",
+  "sweep": 1,
+  "what": "The saucer is shot down, or a floor's House breaks (now: a bright arpeggio over a ball rattle)",
+  "prompt": "slot machine win jingle, short, bells, casino game sound",
+  "duration": 1.5,
+  "model": "eleven_text_to_sound_v3",
+  "prompt_influence": 0.5,
+  "takes": 3,
+  "caption": "a jackpot of bells and coins",
+  "finish": {
+   "match": true,
+   "cap": 1.2
+  },
+  "allow": [
+   "music",
+   "noise"
+  ]
+ },
+ {
+  "id": "start-a",
+  "key": "start",
+  "sweep": 1,
+  "what": "A ball lands in the start chucker and the reels will spin (now: two rising notes)",
+  "prompt": "two note chime, rising, bright, game pickup sound",
+  "duration": 1.0,
+  "model": "eleven_text_to_sound_v3",
+  "prompt_influence": 0.5,
+  "takes": 3,
+  "caption": "two rising chime notes",
+  "finish": {
+   "match": true,
+   "cap": 0.8
+  },
+  "allow": [
+   "music"
+  ]
+ },
+ {
+  "id": "start-b",
+  "key": "start",
+  "sweep": 1,
+  "what": "A ball lands in the start chucker and the reels will spin (now: two rising notes)",
+  "prompt": "vibraphone, two notes rising, soft, short",
+  "duration": 1.0,
+  "model": "eleven_text_to_sound_v3",
+  "prompt_influence": 0.5,
+  "takes": 3,
+  "caption": "two rising chime notes",
+  "finish": {
+   "match": true,
+   "cap": 0.8
+  },
+  "allow": [
+   "music"
+  ]
+ },
+ {
+  "id": "start-c",
+  "key": "start",
+  "sweep": 1,
+  "what": "A ball lands in the start chucker and the reels will spin (now: two rising notes)",
+  "prompt": "pachinko start pocket, ding ding, bell, short",
+  "duration": 1.0,
+  "model": "eleven_text_to_sound_v3",
+  "prompt_influence": 0.5,
+  "takes": 3,
+  "caption": "two rising chime notes",
+  "finish": {
+   "match": true,
+   "cap": 0.8
+  },
+  "allow": [
+   "music"
+  ]
+ },
+ {
+  "id": "pocket-a",
+  "key": "pocket",
+  "sweep": 1,
+  "what": "A ball lands in a paying pocket (now: one bell note)",
+  "prompt": "single bell ding, bright, clean, short, game sound",
+  "duration": 1.0,
+  "model": "eleven_text_to_sound_v3",
+  "prompt_influence": 0.5,
+  "takes": 3,
+  "caption": "a single bell ding",
+  "finish": {
+   "match": true,
+   "cap": 0.7
+  },
+  "allow": [
+   "music"
+  ]
+ },
+ {
+  "id": "pocket-b",
+  "key": "pocket",
+  "sweep": 1,
+  "what": "A ball lands in a paying pocket (now: one bell note)",
+  "prompt": "small service bell, ding, soft",
+  "duration": 1.0,
+  "model": "eleven_text_to_sound_v3",
+  "prompt_influence": 0.5,
+  "takes": 3,
+  "caption": "a single bell ding",
+  "finish": {
+   "match": true,
+   "cap": 0.7
+  },
+  "allow": [
+   "music"
+  ]
+ },
+ {
+  "id": "pocket-c",
+  "key": "pocket",
+  "sweep": 1,
+  "what": "A ball lands in a paying pocket (now: one bell note)",
+  "prompt": "vibraphone note, single, soft, short",
+  "duration": 1.0,
+  "model": "eleven_text_to_sound_v3",
+  "prompt_influence": 0.5,
+  "takes": 3,
+  "caption": "a single bell ding",
+  "finish": {
+   "match": true,
+   "cap": 0.7
+  },
+  "allow": [
+   "music"
+  ]
+ },
+ {
+  "id": "catch-a",
+  "key": "catch",
+  "sweep": 1,
+  "what": "The launcher catches a falling ball, frequent (now: a tiny high clink)",
+  "prompt": "metal clink, small, bright, tiny, game pickup sound",
+  "duration": 1.0,
+  "model": "eleven_text_to_sound_v3",
+  "prompt_influence": 0.5,
+  "takes": 3,
+  "caption": "a tiny bright metal clink",
+  "finish": {
+   "match": true,
+   "cap": 0.2
+  },
+  "allow": []
+ },
+ {
+  "id": "catch-b",
+  "key": "catch",
+  "sweep": 1,
+  "what": "The launcher catches a falling ball, frequent (now: a tiny high clink)",
+  "prompt": "steel ball landing in metal cup, clink, short",
+  "duration": 1.0,
+  "model": "eleven_text_to_sound_v3",
+  "prompt_influence": 0.5,
+  "takes": 3,
+  "caption": "a tiny bright metal clink",
+  "finish": {
+   "match": true,
+   "cap": 0.2
+  },
+  "allow": []
+ },
+ {
+  "id": "catch-c",
+  "key": "catch",
+  "sweep": 1,
+  "what": "The launcher catches a falling ball, frequent (now: a tiny high clink)",
+  "prompt": "coin clink, single, light, short",
+  "duration": 1.0,
+  "model": "eleven_text_to_sound_v3",
+  "prompt_influence": 0.5,
+  "takes": 3,
+  "caption": "a tiny bright metal clink",
+  "finish": {
+   "match": true,
+   "cap": 0.2
+  },
+  "allow": []
+ },
+ {
+  "id": "tulip-a",
+  "key": "tulip",
+  "sweep": 1,
+  "what": "A tulip pocket flips open or shut (now: a small click)",
+  "prompt": "small mechanical flap click, plastic, quick, short",
+  "duration": 1.0,
+  "model": "eleven_text_to_sound_v3",
+  "prompt_influence": 0.5,
+  "takes": 3,
+  "caption": "a small plastic flap click",
+  "finish": {
+   "match": true,
+   "cap": 0.12
+  },
+  "allow": []
+ },
+ {
+  "id": "tulip-b",
+  "key": "tulip",
+  "sweep": 1,
+  "what": "A tulip pocket flips open or shut (now: a small click)",
+  "prompt": "spring latch snap, tiny, plastic, click",
+  "duration": 1.0,
+  "model": "eleven_text_to_sound_v3",
+  "prompt_influence": 0.5,
+  "takes": 3,
+  "caption": "a small plastic flap click",
+  "finish": {
+   "match": true,
+   "cap": 0.12
+  },
+  "allow": []
+ },
+ {
+  "id": "tulip-c",
+  "key": "tulip",
+  "sweep": 1,
+  "what": "A tulip pocket flips open or shut (now: a small click)",
+  "prompt": "toy clicker, small, plastic, short",
+  "duration": 1.0,
+  "model": "eleven_text_to_sound_v3",
+  "prompt_influence": 0.5,
+  "takes": 3,
+  "caption": "a small plastic flap click",
+  "finish": {
+   "match": true,
+   "cap": 0.12
+  },
+  "allow": []
+ },
+ {
+  "id": "drop-a",
+  "key": "drop",
+  "sweep": 1,
+  "what": "The House formation steps down a row (now: a soft low thump)",
+  "prompt": "soft low thud, small, muffled, short",
+  "duration": 1.0,
+  "model": "eleven_text_to_sound_v3",
+  "prompt_influence": 0.5,
+  "takes": 3,
+  "caption": "a soft low thump",
+  "finish": {
+   "match": true,
+   "cap": 0.3
+  },
+  "allow": []
+ },
+ {
+  "id": "drop-b",
+  "key": "drop",
+  "sweep": 1,
+  "what": "The House formation steps down a row (now: a soft low thump)",
+  "prompt": "low thump, kick drum, soft, short, game sound effect",
+  "duration": 1.0,
+  "model": "eleven_text_to_sound_v3",
+  "prompt_influence": 0.5,
+  "takes": 3,
+  "caption": "a soft low thump",
+  "finish": {
+   "match": true,
+   "cap": 0.3
+  },
+  "allow": []
+ },
+ {
+  "id": "drop-c",
+  "key": "drop",
+  "sweep": 1,
+  "what": "The House formation steps down a row (now: a soft low thump)",
+  "prompt": "heavy step down, low thud, wooden, short",
+  "duration": 1.0,
+  "model": "eleven_text_to_sound_v3",
+  "prompt_influence": 0.5,
+  "takes": 3,
+  "caption": "a soft low thump",
+  "finish": {
+   "match": true,
+   "cap": 0.3
+  },
+  "allow": []
+ },
+ {
+  "id": "spin-a",
+  "key": "spin",
+  "sweep": 1,
+  "what": "The three reels start spinning (now: ticks that speed up over a rising tone)",
+  "prompt": "slot machine reels spinning up, ratchet ticks accelerating, short",
+  "duration": 1.0,
+  "model": "eleven_text_to_sound_v3",
+  "prompt_influence": 0.5,
+  "takes": 3,
+  "caption": "slot reels spinning up with fast ticks",
+  "finish": {
+   "match": true,
+   "cap": 0.75
+  },
+  "allow": []
+ },
+ {
+  "id": "spin-b",
+  "key": "spin",
+  "sweep": 1,
+  "what": "The three reels start spinning (now: ticks that speed up over a rising tone)",
+  "prompt": "ratchet clicks speeding up, mechanical, short",
+  "duration": 1.0,
+  "model": "eleven_text_to_sound_v3",
+  "prompt_influence": 0.5,
+  "takes": 3,
+  "caption": "slot reels spinning up with fast ticks",
+  "finish": {
+   "match": true,
+   "cap": 0.75
+  },
+  "allow": []
+ },
+ {
+  "id": "spin-c",
+  "key": "spin",
+  "sweep": 1,
+  "what": "The three reels start spinning (now: ticks that speed up over a rising tone)",
+  "prompt": "prize wheel spinning, clicking, fast, short",
+  "duration": 1.0,
+  "model": "eleven_text_to_sound_v3",
+  "prompt_influence": 0.5,
+  "takes": 3,
+  "caption": "slot reels spinning up with fast ticks",
+  "finish": {
+   "match": true,
+   "cap": 0.75
+  },
+  "allow": []
+ },
+ {
+  "id": "reel-a",
+  "key": "reel",
+  "sweep": 1,
+  "what": "One reel stops, pitched up per reel (now: a knock with a click)",
+  "prompt": "slot reel stop, mechanical clunk, short, casino",
+  "duration": 1.0,
+  "model": "eleven_text_to_sound_v3",
+  "prompt_influence": 0.5,
+  "takes": 3,
+  "caption": "a slot reel thunk to a stop",
+  "finish": {
+   "match": true,
+   "cap": 0.25
+  },
+  "allow": []
+ },
+ {
+  "id": "reel-b",
+  "key": "reel",
+  "sweep": 1,
+  "what": "One reel stops, pitched up per reel (now: a knock with a click)",
+  "prompt": "solid click stop, wooden knock, short",
+  "duration": 1.0,
+  "model": "eleven_text_to_sound_v3",
+  "prompt_influence": 0.5,
+  "takes": 3,
+  "caption": "a slot reel thunk to a stop",
+  "finish": {
+   "match": true,
+   "cap": 0.25
+  },
+  "allow": []
+ },
+ {
+  "id": "reel-c",
+  "key": "reel",
+  "sweep": 1,
+  "what": "One reel stops, pitched up per reel (now: a knock with a click)",
+  "prompt": "slot machine reel stopping, thunk, short",
+  "duration": 1.0,
+  "model": "eleven_text_to_sound_v3",
+  "prompt_influence": 0.5,
+  "takes": 3,
+  "caption": "a slot reel thunk to a stop",
+  "finish": {
+   "match": true,
+   "cap": 0.25
+  },
+  "allow": []
+ },
+ {
+  "id": "reach-a",
+  "key": "reach",
+  "sweep": 1,
+  "what": "Two reels match and the third is still spinning (now: a rising wavering tone)",
+  "prompt": "rising synth tone, tremolo, short, game sound effect",
+  "duration": 1.0,
+  "model": "eleven_text_to_sound_v3",
+  "prompt_influence": 0.5,
+  "takes": 3,
+  "caption": "a rising wavering tone",
+  "finish": {
+   "match": true,
+   "cap": 1.0
+  },
+  "allow": [
+   "music"
+  ]
+ },
+ {
+  "id": "reach-b",
+  "key": "reach",
+  "sweep": 1,
+  "what": "Two reels match and the third is still spinning (now: a rising wavering tone)",
+  "prompt": "rising whistle, wavering, short",
+  "duration": 1.0,
+  "model": "eleven_text_to_sound_v3",
+  "prompt_influence": 0.5,
+  "takes": 3,
+  "caption": "a rising wavering tone",
+  "finish": {
+   "match": true,
+   "cap": 1.0
+  },
+  "allow": [
+   "music"
+  ]
+ },
+ {
+  "id": "reach-c",
+  "key": "reach",
+  "sweep": 1,
+  "what": "Two reels match and the third is still spinning (now: a rising wavering tone)",
+  "prompt": "slot machine reach, rising bells, tremolo, short",
+  "duration": 1.0,
+  "model": "eleven_text_to_sound_v3",
+  "prompt_influence": 0.5,
+  "takes": 3,
+  "caption": "a rising wavering tone",
+  "finish": {
+   "match": true,
+   "cap": 1.0
+  },
+  "allow": [
+   "music"
+  ]
+ },
+ {
+  "id": "prize-a",
+  "key": "prize",
+  "sweep": 1,
+  "what": "The reels pay a prize (now: four rising bell notes)",
+  "prompt": "marimba arpeggio, four notes rising, bright, game reward sound",
+  "duration": 1.0,
+  "model": "eleven_text_to_sound_v3",
+  "prompt_influence": 0.5,
+  "takes": 3,
+  "caption": "four rising bell notes",
+  "finish": {
+   "match": true,
+   "cap": 1.0
+  },
+  "allow": [
+   "music"
+  ]
+ },
+ {
+  "id": "prize-b",
+  "key": "prize",
+  "sweep": 1,
+  "what": "The reels pay a prize (now: four rising bell notes)",
+  "prompt": "glockenspiel arpeggio rising, pretty, short, win jingle",
+  "duration": 1.0,
+  "model": "eleven_text_to_sound_v3",
+  "prompt_influence": 0.5,
+  "takes": 3,
+  "caption": "four rising bell notes",
+  "finish": {
+   "match": true,
+   "cap": 1.0
+  },
+  "allow": [
+   "music"
+  ]
+ },
+ {
+  "id": "prize-c",
+  "key": "prize",
+  "sweep": 1,
+  "what": "The reels pay a prize (now: four rising bell notes)",
+  "prompt": "slot machine small win, bells, short jingle",
+  "duration": 1.0,
+  "model": "eleven_text_to_sound_v3",
+  "prompt_influence": 0.5,
+  "takes": 3,
+  "caption": "four rising bell notes",
+  "finish": {
+   "match": true,
+   "cap": 1.0
+  },
+  "allow": [
+   "music"
+  ]
+ },
+ {
+  "id": "fever-a",
+  "key": "fever",
+  "sweep": 1,
+  "what": "7-7-7 fever starts (now: a long rising arpeggio into a chord over a ball rattle)",
+  "prompt": "vibraphone arpeggio rising into chord, bright, shimmering, game win jingle",
+  "duration": 2.5,
+  "model": "eleven_text_to_sound_v3",
+  "prompt_influence": 0.5,
+  "takes": 3,
+  "caption": "a big pretty win jingle",
+  "finish": {
+   "match": true,
+   "cap": 2.4
+  },
+  "allow": [
+   "music",
+   "noise"
+  ]
+ },
+ {
+  "id": "fever-b",
+  "key": "fever",
+  "sweep": 1,
+  "what": "7-7-7 fever starts (now: a long rising arpeggio into a chord over a ball rattle)",
+  "prompt": "slot machine big win fanfare, bells, glittering, short",
+  "duration": 2.5,
+  "model": "eleven_text_to_sound_v3",
+  "prompt_influence": 0.5,
+  "takes": 3,
+  "caption": "a big pretty win jingle",
+  "finish": {
+   "match": true,
+   "cap": 2.4
+  },
+  "allow": [
+   "music",
+   "noise"
+  ]
+ },
+ {
+  "id": "fever-c",
+  "key": "fever",
+  "sweep": 1,
+  "what": "7-7-7 fever starts (now: a long rising arpeggio into a chord over a ball rattle)",
+  "prompt": "pachinko fever jingle, bells ringing, coins pouring",
+  "duration": 2.5,
+  "model": "eleven_text_to_sound_v3",
+  "prompt_influence": 0.5,
+  "takes": 3,
+  "caption": "a big pretty win jingle",
+  "finish": {
+   "match": true,
+   "cap": 2.4
+  },
+  "allow": [
+   "music",
+   "noise"
+  ]
+ },
+ {
+  "id": "clear-a",
+  "key": "clear",
+  "sweep": 1,
+  "what": "A wave is cleared (now: four slower rising notes)",
+  "prompt": "level complete jingle, marimba, rising arpeggio, short, game sound",
+  "duration": 2.0,
+  "model": "eleven_text_to_sound_v3",
+  "prompt_influence": 0.5,
+  "takes": 3,
+  "caption": "a short level clear jingle",
+  "finish": {
+   "match": true,
+   "cap": 1.8
+  },
+  "allow": [
+   "music"
+  ]
+ },
+ {
+  "id": "clear-b",
+  "key": "clear",
+  "sweep": 1,
+  "what": "A wave is cleared (now: four slower rising notes)",
+  "prompt": "chime arpeggio rising, bright, pretty, short",
+  "duration": 2.0,
+  "model": "eleven_text_to_sound_v3",
+  "prompt_influence": 0.5,
+  "takes": 3,
+  "caption": "a short level clear jingle",
+  "finish": {
+   "match": true,
+   "cap": 1.8
+  },
+  "allow": [
+   "music"
+  ]
+ },
+ {
+  "id": "clear-c",
+  "key": "clear",
+  "sweep": 1,
+  "what": "A wave is cleared (now: four slower rising notes)",
+  "prompt": "synth arpeggio, rising, retro arcade level clear, short",
+  "duration": 2.0,
+  "model": "eleven_text_to_sound_v3",
+  "prompt_influence": 0.5,
+  "takes": 3,
+  "caption": "a short level clear jingle",
+  "finish": {
+   "match": true,
+   "cap": 1.8
+  },
+  "allow": [
+   "music"
+  ]
+ },
+ {
+  "id": "bust-a",
+  "key": "bust",
+  "sweep": 1,
+  "what": "The run busts and pays nothing (now: four falling notes over a sinking tone)",
+  "prompt": "descending arpeggio, four notes falling, soft, game over sound",
+  "duration": 2.0,
+  "model": "eleven_text_to_sound_v3",
+  "prompt_influence": 0.5,
+  "takes": 3,
+  "caption": "a soft falling game over",
+  "finish": {
+   "match": true,
+   "cap": 2.0
+  },
+  "allow": [
+   "music"
+  ]
+ },
+ {
+  "id": "bust-b",
+  "key": "bust",
+  "sweep": 1,
+  "what": "The run busts and pays nothing (now: four falling notes over a sinking tone)",
+  "prompt": "slide whistle falling, soft, short",
+  "duration": 2.0,
+  "model": "eleven_text_to_sound_v3",
+  "prompt_influence": 0.5,
+  "takes": 3,
+  "caption": "a soft falling game over",
+  "finish": {
+   "match": true,
+   "cap": 2.0
+  },
+  "allow": [
+   "music"
+  ]
+ },
+ {
+  "id": "bust-c",
+  "key": "bust",
+  "sweep": 1,
+  "what": "The run busts and pays nothing (now: four falling notes over a sinking tone)",
+  "prompt": "power down, descending synth, soft, game over",
+  "duration": 2.0,
+  "model": "eleven_text_to_sound_v3",
+  "prompt_influence": 0.5,
+  "takes": 3,
+  "caption": "a soft falling game over",
+  "finish": {
+   "match": true,
+   "cap": 2.0
+  },
+  "allow": [
+   "music"
+  ]
+ },
+ {
+  "id": "cashout-a",
+  "key": "cashout",
+  "sweep": 1,
+  "what": "The player cashes out (now: a rising arpeggio over a long ball rattle)",
+  "prompt": "coins pouring into tray, cascade, metal, close",
+  "duration": 2.0,
+  "model": "eleven_text_to_sound_v3",
+  "prompt_influence": 0.5,
+  "takes": 3,
+  "caption": "coins and balls pouring into a tray",
+  "finish": {
+   "match": true,
+   "cap": 1.9
+  },
+  "allow": [
+   "music",
+   "noise"
+  ]
+ },
+ {
+  "id": "cashout-b",
+  "key": "cashout",
+  "sweep": 1,
+  "what": "The player cashes out (now: a rising arpeggio over a long ball rattle)",
+  "prompt": "steel balls pouring into metal tray, rush, clatter",
+  "duration": 2.0,
+  "model": "eleven_text_to_sound_v3",
+  "prompt_influence": 0.5,
+  "takes": 3,
+  "caption": "coins and balls pouring into a tray",
+  "finish": {
+   "match": true,
+   "cap": 1.9
+  },
+  "allow": [
+   "music",
+   "noise"
+  ]
+ },
+ {
+  "id": "cashout-c",
+  "key": "cashout",
+  "sweep": 1,
+  "what": "The player cashes out (now: a rising arpeggio over a long ball rattle)",
+  "prompt": "cash register, cha-ching, bell, coins, short",
+  "duration": 2.0,
+  "model": "eleven_text_to_sound_v3",
+  "prompt_influence": 0.5,
+  "takes": 3,
+  "caption": "coins and balls pouring into a tray",
+  "finish": {
+   "match": true,
+   "cap": 1.9
+  },
+  "allow": [
+   "music",
+   "noise"
+  ]
+ },
+ {
+  "id": "select-a",
+  "key": "select",
+  "sweep": 1,
+  "what": "Menu hover and click, constant, hover at -14 dB (now: a tiny quiet high bell)",
+  "prompt": "UI click, soft, tiny, bright, short",
+  "duration": 1.0,
+  "model": "eleven_text_to_sound_v3",
+  "prompt_influence": 0.5,
+  "takes": 3,
+  "caption": "a tiny soft UI click",
+  "finish": {
+   "match": true,
+   "cap": 0.15
+  },
+  "allow": []
+ },
+ {
+  "id": "select-b",
+  "key": "select",
+  "sweep": 1,
+  "what": "Menu hover and click, constant, hover at -14 dB (now: a tiny quiet high bell)",
+  "prompt": "small bell tick, soft, UI sound",
+  "duration": 1.0,
+  "model": "eleven_text_to_sound_v3",
+  "prompt_influence": 0.5,
+  "takes": 3,
+  "caption": "a tiny soft UI click",
+  "finish": {
+   "match": true,
+   "cap": 0.15
+  },
+  "allow": []
+ },
+ {
+  "id": "select-c",
+  "key": "select",
+  "sweep": 1,
+  "what": "Menu hover and click, constant, hover at -14 dB (now: a tiny quiet high bell)",
+  "prompt": "glass tap, tiny, soft, menu click",
+  "duration": 1.0,
+  "model": "eleven_text_to_sound_v3",
+  "prompt_influence": 0.5,
+  "takes": 3,
+  "caption": "a tiny soft UI click",
+  "finish": {
+   "match": true,
+   "cap": 0.15
+  },
+  "allow": []
+ }
+]
