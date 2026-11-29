@@ -1,6 +1,6 @@
 extends SceneTree
-## Headless checks for the sim, the board, the reels, the daily seed and the
-## telemetry row. Exit code 1 on any failure.
+## Headless checks for the sim, the board, the reels, the daily seed, the
+## telemetry row and the length of every packed sound. Exit code 1 on any failure.
 ##   godot --headless --script tests/run_tests.gd
 
 var _failed := 0
@@ -25,6 +25,7 @@ func _init() -> void:
 	_daily()
 	_telemetry()
 	_more_games()
+	_packed_audio()
 	print("\n%d passed, %d failed" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
 
@@ -874,3 +875,99 @@ func _more_games() -> void:
 	var keys: Array = tel.promo_row("det33", "end").keys().map(func(k: Variant) -> String: return str(k))
 	keys.sort()
 	check(keys == PROMO_KEYS, "the click row has exactly the expected keys")
+
+
+## Packed audio over this many seconds fails the check below unless it is a listed one-shot.
+const PACKED_MAX_SECONDS := 6.0
+## One-shots longer than PACKED_MAX_SECONDS that stay packed on purpose, because they must
+## sound the moment they land (none today: the longest effect, fever.wav, is 2.2 s).
+## Anything that loops, runs as a bed or waits for no input belongs on the site instead.
+const PACKED_STINGERS: Array[String] = []
+
+
+## Nate's rule for his web games (2026-11-29): long audio (music, ambience beds, room tone,
+## loop layers) is served by the site and fetched when it is about to play, never packed
+## into the .pck every player downloads before the game starts. Reads only file headers.
+func _packed_audio() -> void:
+	var skip := ["res://.godot", "res://web"]  # the site's own files, never packed
+	var presets := ConfigFile.new()
+	if presets.load("res://export_presets.cfg") == OK:
+		for section in presets.get_sections():
+			for f in str(presets.get_value(section, "exclude_filter", "")).split(",", false):
+				f = f.strip_edges()
+				if f.ends_with("/*"):
+					skip.append("res://" + f.trim_suffix("/*"))
+	check("res://tests" in skip and "res://tools" in skip, "the export presets' excluded folders are skipped")
+	var files: Array[String] = []
+	_audio_files("res://", skip, files)
+	check(not files.is_empty(), "packed audio found")
+	check(files.all(func(f: String) -> bool: return not f.begins_with("res://web/")), "the site's audio is not scanned as packed")
+	# The header readers, against Godot's own decoders: every packed file and a served track.
+	var music: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/music.json"))
+	var track := "res://web/music/" + str(music.run[0]) if music is Dictionary and music.has("run") else ""
+	check(track != "" and _audio_seconds(track) > 60.0, "reads a served Ogg's length (%s)" % track)
+	for path in files + ([track] as Array[String]):
+		var secs := _audio_seconds(path)
+		check(secs >= 0.0, "can read the length of %s (WAV or Ogg Vorbis only)" % path)
+		var stream: AudioStream = null
+		match path.get_extension().to_lower():
+			"wav": stream = AudioStreamWAV.load_from_file(path)
+			"ogg": stream = AudioStreamOggVorbis.load_from_file(path)
+		if stream:
+			check(absf(secs - stream.get_length()) < 0.02,
+				"%s: the header says %.3f s, Godot decodes %.3f s" % [path, secs, stream.get_length()])
+		if secs > PACKED_MAX_SECONDS and not path.begins_with("res://web/"):
+			check(path in PACKED_STINGERS, ("%s is %.1f s and packed into the .pck: serve it from the site " +
+				"instead (web/ambient/<name>.<hash>.ogg, listed in data/ambient.json, played with " +
+				"Sfx.ambient()), or if it is a one-shot that must sound the moment it lands, add it to " +
+				"PACKED_STINGERS in tests/run_tests.gd") % [path, secs])
+
+
+func _audio_files(dir: String, skip: Array, out: Array[String]) -> void:
+	if dir.trim_suffix("/") in skip or FileAccess.file_exists(dir.path_join(".gdignore")):
+		return
+	var d := DirAccess.open(dir)
+	if d == null:
+		return
+	for f in d.get_files():
+		if f.get_extension().to_lower() in ["wav", "ogg", "mp3", "oga", "opus", "flac"]:
+			out.append(dir.path_join(f))
+	for sub in d.get_directories():
+		_audio_files(dir.path_join(sub), skip, out)
+
+
+## Seconds of audio in a WAV (data size over byte rate) or an Ogg Vorbis file (the last
+## page's granule position over the sample rate), from headers alone; -1 if unreadable.
+func _audio_seconds(path: String) -> float:
+	var f := FileAccess.open(path, FileAccess.READ)
+	if f == null or f.get_length() < 64:
+		return -1.0
+	var magic := f.get_buffer(4).get_string_from_ascii()
+	if magic == "RIFF":
+		f.seek(12)
+		var byte_rate := 0
+		while f.get_position() + 8 <= f.get_length():
+			var id := f.get_buffer(4).get_string_from_ascii()
+			var size := f.get_32()
+			var at := f.get_position()
+			if id == "fmt ":
+				f.seek(at + 8)
+				byte_rate = f.get_32()
+			elif id == "data":
+				return float(size) / byte_rate if byte_rate > 0 else -1.0
+			f.seek(at + size + (size & 1))
+		return -1.0
+	if magic == "OggS":
+		f.seek(26)
+		var head := f.get_buffer(f.get_8() + 12)  # segment table, then 0x01 "vorbis" version(4) channels(1)
+		if head.size() < 11 or head.slice(head.size() - 11, head.size() - 5).get_string_from_ascii() != "vorbis":
+			return -1.0
+		var rate := f.get_32()
+		var tail_len := mini(f.get_length(), 65536)
+		f.seek(f.get_length() - tail_len)
+		var tail := f.get_buffer(tail_len)
+		for i in range(tail_len - 14, -1, -1):
+			if tail[i] == 0x4f and tail[i + 1] == 0x67 and tail[i + 2] == 0x67 and tail[i + 3] == 0x53:
+				return float(tail.decode_s64(i + 6)) / rate if rate > 0 else -1.0
+		return -1.0
+	return -1.0
