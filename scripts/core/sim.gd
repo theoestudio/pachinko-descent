@@ -63,6 +63,8 @@ class Ball:
 	var anchor: Vector2
 	var still := 0.0
 	var kicks := 0
+	## It has struck a gold pin (and been paid for it).
+	var struck := false
 
 
 class Bolt:
@@ -73,7 +75,9 @@ class Bolt:
 
 
 var run_seed := 0
+## The floor's board: each floor has its own, built when the run reaches it.
 var board: Board
+var board_floor := 0
 var wave := 0
 ## The last wave this run may ride to: Tune.VAULT_WAVE for the daily, which ends
 ## when the House breaks; Tune.MAX_WAVE for arcade, which goes on into After Hours.
@@ -169,9 +173,6 @@ static func create(seed_value: int) -> Sim:
 	s.run_seed = seed_value
 	s._rng.seed = mix(seed_value, 1)
 	s._reel_rng.seed = mix(seed_value, 2)
-	var board_rng := RandomNumberGenerator.new()
-	board_rng.seed = mix(seed_value, 3)
-	s.board = Board.build(board_rng)
 	s.tray = Tune.START_BALLS
 	s.stats.peak = s.tray
 	s.start_wave(1)
@@ -196,6 +197,7 @@ func start_wave(n: int) -> void:
 	invaders.clear()
 	shots.clear()
 	saucer_on = false
+	_enter_floor(Floors.floor_of(n))
 	chain = 0
 	_chain_t = 99.0
 	var wrng := RandomNumberGenerator.new()
@@ -213,6 +215,25 @@ func start_wave(n: int) -> void:
 	march_dir = 1.0 if wrng.randf() < 0.5 else -1.0
 	_fire_t = _fire_gap() * 1.5
 	_saucer_t = _saucer_gap(wrng)
+
+
+## Builds floor `f`'s board when the run arrives on it. Each floor's board has its
+## own seeded stream (the Lobby keeps the run's first board stream), so a floor's
+## board depends only on the run's seed, never on the way down.
+func _enter_floor(f: int) -> void:
+	if board != null and f == board_floor:
+		return
+	board = board_for(run_seed, f)
+	board_floor = f
+	# A fever running across the elevator keeps the new attacker open.
+	board.attacker().open = fever_t > 0.0
+
+
+## The board floor `f` of the run seeded `seed_value` gets.
+static func board_for(seed_value: int, f: int) -> Board:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = mix(seed_value, 3 if f == 1 else 50 + f)
+	return Board.build(rng, f)
 
 
 ## Lays out the House in `shape_id`, kinds by plan row (Floors.plan). start_wave
@@ -1057,7 +1078,11 @@ func _move_balls(dt_frame: float) -> void:
 			ball.vel.y += Tune.GRAVITY * dt
 			ball.pos += ball.vel * dt
 			for i in board.pins_near(ball.pos):
-				_bounce(ball, board.pins[i], Tune.PIN_R, true)
+				if _bounce(ball, board.pins[i], Tune.PIN_R, true) != Vector2.ZERO and not ball.struck and board.is_gold(i):
+					ball.struck = true
+					var pay := Tune.GOLD_PIN_PAY * (gold_mult() if ball.gold else 1)
+					tray += pay
+					_emit(&"gold_pin", {pos = board.pins[i], pay = pay})
 			for pk in board.pockets:
 				if pk.kind == Board.Pocket.TULIP and ball.pos.distance_squared_to(pk.pos) < 3600.0:
 					for w in Board.wings(pk):

@@ -292,6 +292,11 @@ func consume(events: Array[Dictionary]) -> void:
 				var heavy: bool = e.gold or Sim.KIND_HP[e.type] > 1
 				shake(0.3 if heavy else 0.2)
 				hit_stop(3 if heavy else 2)
+			&"gold_pin":
+				if loud:
+					Sfx.play(&"pin", 1.6, -9.0)
+				_pop(e.pos + Vector2(0, -16), "+%d" % e.pay, Look.GOLD, 16)
+				_burst(e.pos, Look.GOLD, 5, 110.0, 0.25)
 			&"chain":
 				if e.pay > 0:
 					if loud:
@@ -552,8 +557,8 @@ func _draw_face() -> void:
 	if not Art.draw(ci, &"reel_drums", Tune.REEL_CENTER, Vector2(220, 96)):
 		var rr := Rect2(Tune.REEL_CENTER - Tune.REEL_SIZE / 2.0, Tune.REEL_SIZE)
 		Look.rounded(ci, rr, 8, Color(0.015, 0.01, 0.03))
-	for p in b.pins:
-		Sprites.pin(ci, p)
+	for i in b.pins.size():
+		Sprites.pin(ci, b.pins[i], th.pin, b.is_gold(i))
 	if sim.level(&"bent_nail") > 0:
 		var spk := b.pockets[0]
 		var lip_x: float = spk.half + Tune.PIN_R + 1.0
@@ -803,6 +808,9 @@ func _draw_glow() -> void:
 	for ball in s.balls:
 		if ball.gold:
 			Look.glow(ci, ball.pos, 15.0, Color(Look.GOLD, 0.40))
+	for i in s.board.pins.size():
+		if s.board.is_gold(i):
+			Look.glow(ci, s.board.pins[i], 11.0, Color(Look.GOLD, 0.16 + 0.06 * pulse))
 	if s.saucer_on:
 		Look.glow(ci, Vector2(s.saucer_x, Tune.SAUCER_Y), 44.0, Color(Look.VIOLET, 0.45))
 	for pk in s.board.pockets:

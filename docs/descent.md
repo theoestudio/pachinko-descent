@@ -15,7 +15,16 @@ deploy onward (see the README), so a balance pass ships as one change.
 
 A run goes down five floors. Each floor is three waves and a boss wave, so the
 Vault's boss is wave 20. Each floor has its own mix of House pieces, its own
-formations and, once the art lands, its own pin layout, palette and music.
+formations, palette and pin layout, and soon its own music.
+
+- **Boards.** Each floor builds its own board from the run's seed when the run
+  reaches it (`Board.FAMILIES`, `Sim.board_for`): the Lobby is the launch board;
+  the Card Room is tight and orderly, with pin gates funnelling balls to tulips set
+  further in; the Dice Pit is loose and scattered, its start chucker off the
+  middle; the Wheel Room turns a second pair of windmills low on the board; the
+  Vault is dense and gated, with a row of gold pins that pay a ball (three for a
+  gold ball) the first time a ball strikes one. After Hours borrows a lower floor's
+  layout. Each floor's pins take its own metal (`Look.FLOOR_THEMES`).
 
 | # | Floor | The House | Boss |
 |---|---|---|---|

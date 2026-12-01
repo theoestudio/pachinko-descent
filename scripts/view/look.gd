@@ -16,14 +16,25 @@ const CHROME := Color(0.8, 0.83, 0.9)
 const INK := Color(0.93, 0.92, 0.98)
 const MUTED := Color(0.93, 0.92, 0.98, 0.6)
 
+## Each floor's colours: the cabinet edge and inner trim, the sky behind it, and
+## `pin`, the tint over the brass pin sprite that gives each floor's pin field
+## its metal (brass, nickel, copper, old brass, bright brass, violet chrome).
 const FLOOR_THEMES := [
-	{edge = PINK, inner = CYAN, nebula = Color(0.16, 0.05, 0.28), mist = Color(0.0, 0.25, 0.32)},
-	{edge = Color(0.20, 0.92, 0.56), inner = GOLD, nebula = Color(0.04, 0.22, 0.14), mist = Color(0.26, 0.06, 0.10)},
-	{edge = Color(1.0, 0.42, 0.24), inner = Color(1.0, 0.86, 0.52), nebula = Color(0.26, 0.06, 0.08), mist = Color(0.28, 0.14, 0.03)},
-	{edge = Color(1.0, 0.24, 0.32), inner = Color(0.20, 0.90, 0.50), nebula = Color(0.22, 0.04, 0.12), mist = Color(0.04, 0.24, 0.16)},
-	{edge = GOLD, inner = Color(1.0, 0.32, 0.26), nebula = Color(0.24, 0.16, 0.03), mist = Color(0.26, 0.04, 0.06)},
-	{edge = Color(0.76, 0.36, 1.0), inner = CYAN, nebula = Color(0.18, 0.04, 0.34), mist = Color(0.06, 0.26, 0.36)},
+	{edge = PINK, inner = CYAN, nebula = Color(0.16, 0.05, 0.28), mist = Color(0.0, 0.25, 0.32),
+		pin = Color(1.0, 1.0, 1.0)},
+	{edge = Color(0.20, 0.92, 0.56), inner = GOLD, nebula = Color(0.04, 0.22, 0.14), mist = Color(0.26, 0.06, 0.10),
+		pin = Color(0.92, 1.12, 2.1)},
+	{edge = Color(1.0, 0.42, 0.24), inner = Color(1.0, 0.86, 0.52), nebula = Color(0.26, 0.06, 0.08), mist = Color(0.28, 0.14, 0.03),
+		pin = Color(1.08, 0.74, 0.66)},
+	{edge = Color(1.0, 0.24, 0.32), inner = Color(0.20, 0.90, 0.50), nebula = Color(0.22, 0.04, 0.12), mist = Color(0.04, 0.24, 0.16),
+		pin = Color(0.96, 0.9, 0.78)},
+	{edge = GOLD, inner = Color(1.0, 0.32, 0.26), nebula = Color(0.24, 0.16, 0.03), mist = Color(0.26, 0.04, 0.06),
+		pin = Color(1.06, 1.02, 0.86)},
+	{edge = Color(0.76, 0.36, 1.0), inner = CYAN, nebula = Color(0.18, 0.04, 0.34), mist = Color(0.06, 0.26, 0.36),
+		pin = Color(1.05, 1.0, 2.0)},
 ]
+## The tint over a gold pin (the Vault's gold row).
+const GOLD_PIN := Color(1.3, 1.18, 0.42)
 
 const GROUP_COLORS := {"Board": GREEN, "Reels": PINK, "Launcher": CYAN, "Tray": GOLD}
 

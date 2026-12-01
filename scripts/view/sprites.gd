@@ -204,12 +204,17 @@ static func ball(ci: CanvasItem, p: Vector2, gold: bool, scale := 1.0, alpha := 
 		ci.draw_circle(p + Vector2(-2.4, -2.6), 2.2 * scale, Color(1, 1, 1, 0.95 * alpha))
 
 
-static func pin(ci: CanvasItem, p: Vector2) -> void:
-	if not Art.draw(ci, &"pin_brass", p + Vector2(0.5, 0.8), Vector2(18, 18)):
+## A pin, its brass tinted to the floor's metal (Look.FLOOR_THEMES `pin`); a gold
+## pin is brighter and ringed.
+static func pin(ci: CanvasItem, p: Vector2, tint := Color.WHITE, gold := false) -> void:
+	var t := Look.GOLD_PIN if gold else tint
+	if not Art.draw(ci, &"pin_brass", p + Vector2(0.5, 0.8), Vector2(18, 18), 0.0, Vector2.ONE, t):
 		ci.draw_circle(p + Vector2(1.2, 1.8), Tune.PIN_R, Color(0, 0, 0, 0.45))
-		ci.draw_circle(p, Tune.PIN_R, Look.BRASS.darkened(0.25))
-		ci.draw_circle(p + Vector2(-0.8, -0.8), Tune.PIN_R - 1.4, Look.BRASS)
+		ci.draw_circle(p, Tune.PIN_R, (Look.BRASS * t).darkened(0.25))
+		ci.draw_circle(p + Vector2(-0.8, -0.8), Tune.PIN_R - 1.4, Look.BRASS * t)
 		ci.draw_circle(p + Vector2(-1.4, -1.6), 1.2, Color(1, 0.95, 0.8))
+	if gold:
+		ci.draw_arc(p, Tune.PIN_R + 2.5, 0.0, TAU, 14, Color(Look.GOLD, 0.75), 1.2, true)
 
 
 static func windmill(ci: CanvasItem, p: Vector2, angle: float, radius: float) -> void:

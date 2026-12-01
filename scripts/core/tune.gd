@@ -138,6 +138,9 @@ const POCKET_SIDE_PAY := 2
 const POCKET_TULIP_PAY := 5
 const POCKET_ATTACKER_PAY := 10
 const MAX_HOLDS := 4
+## A ball striking one of the Vault's gold pins (Board.FAMILIES) pays this, once
+## per ball (triple for a gold ball).
+const GOLD_PIN_PAY := 1
 
 # --- the reels ----------------------------------------------------------------
 const SPIN_TIME := 1.9
