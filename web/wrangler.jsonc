@@ -16,12 +16,24 @@
 
   "observability": { "enabled": true },
 
+  // Per client address across every /api/ route. A page load posts a handful of rows (the
+  // arrival, a few funnel steps, a row per finished run), so this only ever stops a flood.
+  // The namespace is this game's own: Kepler452b uses 4521, Plains of Sedia 4522.
+  "ratelimits": [{ "name": "API_LIMIT", "namespace_id": "4530", "simple": { "limit": 60, "period": 60 } }],
+
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "pachinko",
       "database_id": "995b7f26-fc68-4bc8-81c3-0fd0a93f8165",
       "migrations_dir": "migrations"
+    },
+    // The studio dashboard's database, only read: its owner_ips table says which requests
+    // are Nate's own (src/owner.ts), so every row here can be flagged `owner`.
+    {
+      "binding": "STUDIO_DB",
+      "database_name": "twinspear-internal",
+      "database_id": "7b3de03e-5243-4380-976c-e79fad4a00b2"
     }
   ]
 }
