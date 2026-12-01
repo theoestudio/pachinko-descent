@@ -953,7 +953,7 @@ const PROMO_KEYS := ["to", "where"]
 
 
 ## "More from Twinspear" (MoreGames): the bundled list parses, this game is never listed,
-## the best fit comes first, Steam links are tagged, and the click row carries nothing else.
+## the best fit comes first, every link is tagged, and the click row carries nothing else.
 func _more_games() -> void:
 	var games := MoreGames.bundled()
 	check(games.size() >= 3, "the bundled games list parses (%d games)" % games.size())
@@ -970,7 +970,9 @@ func _more_games() -> void:
 			["notitch.zone.evil.com", "notitch.zone.evil.com"], ["eviltwinspear.com", "eviltwinspear.com"], ["a&b=c", "abc"]]:
 		check(MoreGames.host_label(pair[0]) == pair[1], "host %s is labelled %s (got %s)" % [pair[0], pair[1], MoreGames.host_label(pair[0])])
 	var web: Dictionary = ranked[1]
-	check(MoreGames.link(web, "menu") == web.url, "links to the free browser games stay plain")
+	var web_url := MoreGames.link(web, "menu", MoreGames.SELF, "site")
+	check(web.platform == "web" and web_url == "%s%sutm_source=pachinko&utm_medium=site&utm_campaign=menu" % [web.url, "&" if "?" in web.url else "?"],
+		"links to the other web games carry the same UTM tags (%s)" % web_url)
 	check(MoreGames.parse("not json").is_empty() and MoreGames.parse('{"version": 2, "games": []}').is_empty(), "a broken or newer feed is ignored")
 	check(MoreGames.parse('{"version": 1, "games": [{"id": "x"}, {"id": "ok", "title": "Ok", "pitch": "p", "url": "http://insecure", "platform": "web", "free": true, "audience": []}]}').is_empty(), "malformed or non-https entries are dropped")
 	var tel := preload("res://scripts/autoload/telemetry.gd")

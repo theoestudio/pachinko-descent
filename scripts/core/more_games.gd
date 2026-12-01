@@ -57,13 +57,12 @@ static func ranked(games: Array[Dictionary], self_id := SELF, tags: Array = TAGS
 	return out
 
 
-## Where a tap goes. Steam links carry UTM tags so Steamworks shows the visits from here:
-## utm_source is this game, utm_medium where it was played (played_on), utm_campaign the
-## button ("menu" or "end"). `medium` is for tests; empty means look it up.
+## Where a tap goes. Every link carries UTM tags: utm_source is this game, utm_medium where it
+## was played (played_on), utm_campaign the button ("menu" or "end"). Steamworks shows the
+## Steam visits from them, and another web game's funnel counts the arrival as from this game
+## (docs/funnel.md in twinspear-internal). `medium` is for tests; empty means look it up.
 static func link(game: Dictionary, where: String, self_id := SELF, medium := "") -> String:
 	var url: String = game.url
-	if game.platform != "steam":
-		return url
 	var sep := "&" if "?" in url else "?"
 	var on := medium if medium != "" else played_on()
 	return "%s%sutm_source=%s&utm_medium=%s&utm_campaign=%s" % [url, sep, self_id, on, where]
