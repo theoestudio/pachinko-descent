@@ -109,6 +109,17 @@ the row arrived. No identifier, no timestamp
 from the device, no seed. Two rows cannot be tied to the same person. Records stay
 in the browser.
 
+It also feeds the studio funnel (`docs/funnel.md` in twinspear-internal), which counts
+per UTC day and source how many page loads reach each step. `POST /api/arrive` is sent
+once at boot with the referrer's host and the UTM tags; the Worker stores only their
+bucket (`web/src/source.ts`) and answers it. `POST /api/step` then counts `play` (a run
+started), `goal` (the first wave cleared) and `tap` (a "More from Twinspear" link),
+each at most once per page load. Every row the Worker writes carries `owner`, 1 when
+the request came from an address that has opened internal.twinspear.com (`web/src/owner.ts`,
+read from the dashboard's database as `STUDIO_DB`), so Nate's own play stays out of the
+player counts; the address itself is never stored. Every `/api/` route is limited to 60
+requests a minute per address (`API_LIMIT`) and answers 429 past that.
+
 ## Credits
 
 Code by Nathaniel Inman, MIT licensed. Sound effects generated with ElevenLabs
