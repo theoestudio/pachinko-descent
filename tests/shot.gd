@@ -120,7 +120,9 @@ func _run() -> void:
 		s = main.sim
 		s.launcher = l
 		s.fixtures = {&"saucer_bait": 1, &"croupier_tip": 1, &"hot_rail": 1, &"golden_touch": 1}
-		s.pool.append_array([&"saucer_bait", &"croupier_tip", &"hot_rail", &"golden_touch"])
+		for id: StringName in s.fixtures:
+			if not s.pool.has(id):
+				s.pool.append(id)
 		await _wait(0.6)
 		await _shot("20-launcher-%s" % l)
 
