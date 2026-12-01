@@ -40,7 +40,7 @@ with `Content-Encoding: gzip`. Check after a deploy:
 
 ```bash
 curl -sI https://pachinko.twinspear.com/ | head -1                 # 200
-curl -sI https://pachinko.twinspear.com/index.wasm | grep -i encod # gzip
+curl -s -D - -o /dev/null https://pachinko.twinspear.com/index.wasm | grep -i encod # gzip (GET: HEAD omits it)
 ```
 
 pachinko.twinspear.com must stay in the twinspear.com zone's redirect-rule exclusion
