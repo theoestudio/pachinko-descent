@@ -186,9 +186,19 @@ placeholders (`Sprites.boss`) until the art pipeline renders them.
 
 ## Feel
 
-Hit-stop (view only; the sim keeps its 60 Hz step) and shake on breaks and boss
-hits, a tray counter that rolls, a small payout for quick kill chains, longer
-reach drama on the reels and a jackpot sequence when a pocket pays big.
+- **Hit-stop.** A break holds the run 2 frames (3 for a gold or hard piece), a
+  boss hit 3, a boss break or a jackpot 4. The game skips whole Sim steps while it
+  holds (`Stage.holding`), so the Sim keeps its fixed 60 Hz step and the daily stays
+  deterministic.
+- **Shake** scales with the event, from a dent to a hit or a broken boss.
+- **The tray counter** rolls toward each payout and spill, gold going up and red
+  going down.
+- **Kill chains.** Bolt kills within 0.9 s of each other chain; every fifth link
+  pays a ball (`Tune.CHAIN_*`). This is the one part in the Sim.
+- **Reach.** The last reel runs on past the second's stop, then eases into a
+  crawl that ticks each symbol, while the room dims and the matched reels pulse.
+- **Jackpot.** A pocket paying 15 or more flashes the cabinet, holds the board and
+  throws a fountain of balls.
 
 ## Sprites the art pipeline owes
 
