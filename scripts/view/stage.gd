@@ -48,10 +48,15 @@ var _cup_bounce := 0.0
 ## ball meter, and remembers which way it last rolled for its colour.
 var _tray_shown := 0.0
 var _tray_dir := 0
+## Symbols the reach's last reel had left when it last ticked.
+var _reach_tick := -1
 
 const ELEV_LEN := 0.85
 ## Physics frames after a hit-stop before another may start.
 const HOLD_GAP := 8
+## Reel symbols a second, and how hard the reach's last reel eases into its stop.
+const REEL_SPEED := 11.0
+const REACH_EASE := 2.4
 var _face_state: Array = []
 var _elev_t := 0.0
 var _elev_from := 1
@@ -153,6 +158,7 @@ func _process(delta: float) -> void:
 
 	if sim != null:
 		_roll_tray(delta)
+		_reach_ticks()
 		_cup_half = lerpf(_cup_half, sim.tray_half(), clampf(delta * 10.0, 0.0, 1.0))
 		for i in sim.board.pockets.size():
 			var pk: Dictionary = sim.board.pockets[i]
@@ -544,6 +550,11 @@ func _draw_field_back() -> void:
 	var ci := _field_back
 	var s := sim
 	var b := s.board
+	var reach := _reach_k()
+	if reach > 0.0:
+		# The room dims around the reels while the last one crawls; the House,
+		# balls and reels draw on top.
+		ci.draw_rect(Rect2(Vector2.ZERO, BOARD), Color(0.0, 0.0, 0.02, 0.32 * minf(reach * 5.0, 1.0)))
 	for sp in b.spinners:
 		Sprites.windmill(ci, sp.pos, sp.angle, sp.r)
 	for i in b.pockets.size():
@@ -586,12 +597,11 @@ func _reels(ci: CanvasItem) -> void:
 			var stop: float = (Sim.REEL_STOPS[i] * Tune.SPIN_TIME) if i < 2 else s.spin.len
 			if s.spin.t < stop:
 				spinning = true
-				var speed := 11.0 if not (i == 2 and s.spin.reach and s.spin.t > Tune.SPIN_TIME * 0.78) else 3.5
-				roll = s.spin.t * speed
+				roll = -_reel_left(i, s.spin)
 		var base := final_sym
 		var frac := 0.0
 		if spinning:
-			base = (final_sym + int(roll)) % Reels.COUNT
+			base = posmod(final_sym + floori(roll), Reels.COUNT)
 			frac = roll - floorf(roll)
 		for k in [-1, 0, 1]:
 			var sym := posmod(base - k, Reels.COUNT)
@@ -606,12 +616,59 @@ func _reels(ci: CanvasItem) -> void:
 	var rr := Rect2(center - Tune.REEL_SIZE / 2.0, Tune.REEL_SIZE)
 	if not Art.draw(ci, &"reel_frame", center, Vector2(256, 128)):
 		Look.rounded(ci, rr.grow(4), 10, Color(0.55, 0.58, 0.68), false, 4)
+	var reach := _reach_k()
+	if reach > 0.0:
+		# The two matched reels pulse and the last one is boxed in pink.
+		var beat := 0.5 + 0.5 * sin(_t * (10.0 + 8.0 * reach))
+		Look.rounded(ci, rr.grow(7), 12, Color(Look.PINK, (0.45 + 0.45 * beat) * minf(reach * 4.0, 1.0)), false, 3.0)
+		var last := Rect2(center.x + w * 0.5, rr.position.y, w, rr.size.y)
+		Look.rounded(ci, last.grow(2), 6, Color(Look.GOLD, 0.35 + 0.5 * beat), false, 2.5)
 	# Hold lamps: banked spins.
 	var lamps := s.max_holds()
 	for i in lamps:
 		var lp := Vector2(center.x - (lamps - 1) * 9.0 + i * 18, rr.end.y + 20)
 		ci.draw_circle(lp, 5.2, Color(0.04, 0.06, 0.08))
 		ci.draw_circle(lp, 4.0, Look.GREEN if i < s.holds else Color(Look.GREEN, 0.18))
+
+
+## Symbols reel `i` has left to pass before it lands. Every reel runs at
+## REEL_SPEED and lands exactly on its symbol. On a reach the last reel keeps
+## running past the second's stop, then slows into a crawl over the reach's extra
+## time, easing out so it creeps past the last few symbols.
+func _reel_left(i: int, sp: Dictionary) -> float:
+	var t: float = sp.t
+	if i < 2 or not sp.reach:
+		var stop: float = Sim.REEL_STOPS[i] * Tune.SPIN_TIME if i < 2 else sp.len
+		return maxf(stop - t, 0.0) * REEL_SPEED
+	var t0: float = Sim.REEL_STOPS[1] * Tune.SPIN_TIME
+	var span: float = sp.len - t0
+	# The crawl starts at full speed: d/du of crawl * (1 - u)^REACH_EASE at 0.
+	var crawl: float = REEL_SPEED * span / REACH_EASE
+	if t < t0:
+		return crawl + (t0 - t) * REEL_SPEED
+	return crawl * pow(1.0 - clampf((t - t0) / span, 0.0, 1.0), REACH_EASE)
+
+
+## 0 outside a reach, rising 0..1 through the last reel's crawl.
+func _reach_k() -> float:
+	if sim == null or sim.spin.is_empty() or not sim.spin.reach:
+		return 0.0
+	var t0: float = Sim.REEL_STOPS[1] * Tune.SPIN_TIME
+	if sim.spin.t < t0:
+		return 0.0
+	return clampf((sim.spin.t - t0) / (sim.spin.len - t0), 0.0, 1.0)
+
+
+## Ticks each symbol the reach's last reel creeps past, higher as it slows.
+func _reach_ticks() -> void:
+	if _reach_k() <= 0.0:
+		_reach_tick = -1
+		return
+	var left := ceili(_reel_left(2, sim.spin))
+	if left != _reach_tick:
+		_reach_tick = left
+		if not demo and left > 0:
+			Sfx.play(&"reel", 1.5 - 0.05 * minf(left, 8.0), -12.0)
 
 
 # --- layer 3: balls & bolts (between back pocket chutes and front lips) -------
