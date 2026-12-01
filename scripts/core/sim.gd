@@ -629,14 +629,14 @@ func _kill(inv: Invader, p: Vector2) -> void:
 
 
 ## A bolt broke a piece: the chain grows if it came within CHAIN_WINDOW of the
-## last, and every CHAIN_STEP links pays a ball per CHAIN_STEP (up to CHAIN_PAY_MAX).
+## last, and every CHAIN_STEP-th link pays CHAIN_PAY.
 ## Each link from the second on emits `chain` with its count and pay (often 0).
 func _chain_kill(p: Vector2) -> void:
 	chain = chain + 1 if _chain_t <= Tune.CHAIN_WINDOW else 1
 	_chain_t = 0.0
 	if chain < 2:
 		return
-	var pay := mini(chain / Tune.CHAIN_STEP, Tune.CHAIN_PAY_MAX) if chain % Tune.CHAIN_STEP == 0 else 0
+	var pay := Tune.CHAIN_PAY if chain % Tune.CHAIN_STEP == 0 else 0
 	tray += pay
 	_emit(&"chain", {pos = p, n = chain, pay = pay})
 

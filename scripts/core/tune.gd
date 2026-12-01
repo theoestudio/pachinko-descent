@@ -122,10 +122,10 @@ const CLEAR_BONUS := 15
 const CLEAR_BONUS_PER_WAVE := 10
 const MAX_WAVE := 30
 ## The kill chain: bolt kills each within CHAIN_WINDOW seconds of the last. Every
-## CHAIN_STEP links pays chain / CHAIN_STEP balls, at most CHAIN_PAY_MAX.
+## CHAIN_STEP-th link pays CHAIN_PAY balls.
 const CHAIN_WINDOW := 0.9
 const CHAIN_STEP := 5
-const CHAIN_PAY_MAX := 5
+const CHAIN_PAY := 1
 ## The rules version sent with each run. The leaderboard ranks a run only against
 ## runs under the same rules, so bump it (and RULES in web/src/run_row.ts) when a
 ## change makes payouts incomparable with the old ones. 1 was the launch game, 2

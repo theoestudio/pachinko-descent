@@ -220,8 +220,8 @@ func _economy() -> void:
 	_chain()
 
 
-## Quick bolt kills chain: every CHAIN_STEP links pays a little, a slow kill or a
-## new wave starts over.
+## Quick bolt kills chain: every CHAIN_STEP-th link pays a little, a slow kill or
+## a new wave starts over.
 func _chain() -> void:
 	var s := Sim.create(3)
 	var t := s.tray
@@ -234,7 +234,7 @@ func _chain() -> void:
 				paid += e.pay
 		s.events.clear()
 	check(s.chain == Tune.CHAIN_STEP * 2, "quick kills link into one chain")
-	check(paid == 3 and s.tray == t + 3, "links %d and %d pay 1 and 2 (paid %d)" % [Tune.CHAIN_STEP, Tune.CHAIN_STEP * 2, paid])
+	check(paid == 2 * Tune.CHAIN_PAY and s.tray == t + paid, "links %d and %d pay (paid %d)" % [Tune.CHAIN_STEP, Tune.CHAIN_STEP * 2, paid])
 	s._chain_t = Tune.CHAIN_WINDOW + 0.01
 	s._chain_kill(Vector2.ZERO)
 	check(s.chain == 1, "a slow kill starts a new chain")
@@ -242,7 +242,7 @@ func _chain() -> void:
 	s._chain_t = 0.0
 	t = s.tray
 	s._chain_kill(Vector2.ZERO)
-	check(s.tray == t + Tune.CHAIN_PAY_MAX, "a long chain pays at most CHAIN_PAY_MAX")
+	check(s.tray == t + Tune.CHAIN_PAY, "a long chain still pays CHAIN_PAY a step")
 	s.start_wave(2)
 	check(s.chain == 0, "a new wave starts without a chain")
 

@@ -295,7 +295,7 @@ func consume(events: Array[Dictionary]) -> void:
 			&"chain":
 				if e.pay > 0:
 					if loud:
-						Sfx.play(&"prize", 1.0 + 0.05 * minf(e.n / Tune.CHAIN_STEP, 6.0), -6.0)
+						Sfx.play(&"prize", 1.0 + 0.05 * minf(e.n / float(Tune.CHAIN_STEP), 6.0), -6.0)
 					_pop(e.pos + Vector2(0, -34), "CHAIN %d  +%d" % [e.n, e.pay], Look.GOLD, 26)
 					_ring(e.pos, Look.GOLD, 46.0, 0.35)
 				elif e.n >= 3:
