@@ -776,13 +776,13 @@ func _bosses() -> void:
 	s.boss.cycle_t = 0.0
 	s.step(0.0, NAN, false)
 	check(s.invaders[0].alive and s.invaders[0].kind == Sim.Kind.DEALT, "the Dealer deals a card into an empty place")
-	# The mid-skill autopilot beats each boss most of the time. The House is the
-	# exception: it beat the mid autopilot about 3 runs in 4 over 12 seeds with
-	# either board (Waybill "Make the House beatable by the mid autopilot"), so
-	# it is held only to being beaten at all until that is tuned.
+	# The mid-skill autopilot beats each boss most of the time, and the House
+	# about half the time (Nate's ruling, Waybill "Make the House beatable by the
+	# mid autopilot"): 33 of these 60 seeds and 52% of 180 when it was tuned. The
+	# band is about two and a half standard deviations of 60 coin flips each way.
 	for f in Tune.FLOORS:
 		var won := 0
-		var runs := 12 if f == Bosses.Id.HOUSE else 3
+		var runs := 60 if f == Bosses.Id.HOUSE else 3
 		for seed_value in runs:
 			var m := Sim.create(400 + seed_value)
 			m.start_wave((f + 1) * Tune.WAVES_PER_FLOOR)
@@ -794,7 +794,10 @@ func _bosses() -> void:
 				m.step(d.move, d.target, d.fire)
 				guard += 1
 			won += 1 if m.phase != Sim.Phase.BUST and not m.boss_alive() else 0
-		check(won >= 2, "the mid autopilot beats %s (%d of %d)" % [Bosses.name_of(f), won, runs])
+		if f == Bosses.Id.HOUSE:
+			check(won >= 21 and won <= 39, "the mid autopilot beats the House about half the time (%d of %d)" % [won, runs])
+		else:
+			check(won >= 2, "the mid autopilot beats %s (%d of %d)" % [Bosses.name_of(f), won, runs])
 
 
 func _settled(seed_value: int, n: int, tray: int) -> Sim:

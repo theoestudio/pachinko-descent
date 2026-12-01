@@ -186,12 +186,14 @@ invades. An intro card names it with its trick, a bar shows its health.
 | The Dealer | Card Room | 16 | deals a dealt card into its escort every 3.2 s, fires pairs | anywhere |
 | The Pit Boss | Dice Pit | 12 | two dice roll every 2.4 s; the roll sets the volley (1 to 3 shots) | a die showing 3 or less |
 | The Wheel | Wheel Room | 12 | paces, fires from its rim | a bolt through its turning green zero; the rim glances |
-| The House | Vault | 15 | reels spin 2 s, then fire 2, 4 or 7 shots on no, two or three of a kind | the reel window while it is lit (3 s) |
+| The House | Vault | 12 | reels spin 2 s, then fire 2, 4 or 7 shots on no, two or three of a kind | the reel window while it is lit (3 s) |
 
 Tests check the mid-skill autopilot beats each one in at least two of three
-tries. With bosses in, riding every wave (36 runs): mid skill survives wave 12
-in 86% of runs and breaks the Vault in 14%; top skill 89% and 22%. They draw as
-placeholders (`Sprites.boss`) until the art pipeline renders them.
+tries, and the House about half the time (21 to 39 of 60 seeds; 52% over 180
+when it went to 12 HP). With bosses and the per-floor boards in, riding every
+wave (36 runs): mid skill survives wave 12 in 89% of runs and reaches the Vault
+in 3%; top skill 92% and 0%. Waves 14 to 19 end most runs before the House.
+`Sprites.boss` draws them from their Cycles renders.
 
 ## Feel
 

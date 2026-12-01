@@ -18,7 +18,7 @@ const HINTS := [
 	"only a bolt through the green zero counts",
 	"hit the reels while the window is lit",
 ]
-const HP := [14, 16, 12, 12, 15]
+const HP := [14, 16, 12, 12, 12]
 ## Half the hit box around the boss's center (the Pit Boss: each of its two dice).
 const HALF := [Vector2(32, 56), Vector2(58, 34), Vector2(34, 34), Vector2(60, 60), Vector2(92, 50)]
 ## Balls the boss showers when it breaks; every fourth is gold.
