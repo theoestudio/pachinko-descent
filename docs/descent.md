@@ -209,18 +209,14 @@ placeholders (`Sprites.boss`) until the art pipeline renders them.
 - **Jackpot.** A pocket paying 15 or more flashes the cabinet, holds the board and
   throws a fountain of balls.
 
-## Sprites the art pipeline owes
+## Sprites
 
-The 2.5D rework (Blender plus generated textures, 2026-11-26) draws the current
-pieces. The Descent adds:
-
-- five new pieces: chip stack (3 layers), dealt card, loaded die (pips 1 to 6),
-  roulette disc (with gap), bandit (three small reels);
-- five bosses, each with a hurt state;
-- a palette and cabinet dressing per floor, plus After Hours;
-- four launchers;
-- 17 fixture icons;
-- an elevator transition between floors.
+The 2.5D rework (Blender plus generated textures, 2026-11-26) draws the launch
+pieces, and `tools/render-art.py` draws the Descent's from the same light rig:
+the five new pieces (`RENDER_ONLY=pieces`), the five bosses (`bosses`), the club's
+launchers and fixture icons (`club`), the 17 cashier fixtures (`fixtures`) and a
+backglass per floor (`cabinet`). Each floor's palette and pin metal live in
+`Look.FLOOR_THEMES`; the elevator dial is drawn in code (`Stage._draw_elevator`).
 
 ## Tasks
 
