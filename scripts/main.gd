@@ -252,6 +252,9 @@ func _physics_process(_delta: float) -> void:
 		return
 	if paused or _finished:
 		return
+	# A hit-stop holds the run a few frames; the Sim only ever sees whole steps.
+	if stage.holding():
+		return
 	var i := autopilot.decide(sim) if autopilot else _input_state()
 	sim.step(i.move, i.target, i.fire)
 	stage.consume(sim.events)

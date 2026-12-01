@@ -27,6 +27,11 @@ var _fx: Array[Dictionary] = []
 var _sinking: Array[Dictionary] = []
 var _pops: Array[Dictionary] = []
 var _shake := 0.0
+## Hit-stop: physics frames left to hold the run still (main skips the Sim's step
+## while it is held, so the Sim itself never knows), and frames before another
+## stop may start, so rapid fire does not stutter.
+var _hold := 0
+var _hold_cool := 0
 var _t := 0.0
 var _flash := 0.0
 var _flash_color := Color.WHITE
@@ -41,6 +46,8 @@ var _barrel_recoil := 0.0
 var _cup_bounce := 0.0
 
 const ELEV_LEN := 0.85
+## Physics frames after a hit-stop before another may start.
+const HOLD_GAP := 8
 var _face_state: Array = []
 var _elev_t := 0.0
 var _elev_from := 1
@@ -73,6 +80,8 @@ func show_sim(s: Sim, is_demo: bool) -> void:
 	_tulip_open.clear()
 	_face_state.clear()
 	_elev_t = 0.0
+	_hold = 0
+	_hold_cool = 0
 	_cup_half = s.tray_half() if s else Tune.TRAY_HALF
 	_barrel_recoil = 0.0
 	_cup_bounce = 0.0
@@ -83,6 +92,32 @@ func play_elevator(from_floor: int, to_floor: int) -> void:
 	_elev_from = clampi(from_floor, 1, Tune.FLOORS + 1)
 	_elev_to = clampi(to_floor, 1, Tune.FLOORS + 1)
 	_elev_t = ELEV_LEN
+
+
+## Holds the run still for `frames` physics frames (2 to 4) to land a heavy hit.
+## A stronger stop may cut into the cooldown a weaker one left.
+func hit_stop(frames: int) -> void:
+	if demo or frames <= _hold:
+		return
+	if _hold_cool > 0 and frames < 4:
+		return
+	_hold = frames
+	_hold_cool = frames + HOLD_GAP
+
+
+## Called once per physics frame before the Sim steps: true while a hit-stop
+## holds the run, which skips that step.
+func holding() -> bool:
+	_hold_cool = maxi(_hold_cool - 1, 0)
+	if _hold <= 0:
+		return false
+	_hold -= 1
+	return true
+
+
+## Shakes the board at least this hard (0..1); the offset grows as amount^1.5.
+func shake(amount: float) -> void:
+	_shake = maxf(_shake, amount)
 
 
 func _layout() -> void:
@@ -97,13 +132,18 @@ func spare() -> Vector2:
 
 
 func _process(delta: float) -> void:
-	_t += delta
+	# A hit-stop freezes the board's motion too; shake and flash play on.
 	_shake = maxf(_shake - delta * 2.2, 0.0)
+	position = _base + (Vector2(_rng.randf_range(-1, 1), _rng.randf_range(-1, 1)) * 10.0 * _shake * sqrt(_shake) if _shake > 0.0 else Vector2.ZERO)
+	if _hold > 0:
+		_flash = maxf(_flash - delta * 2.5, 0.0)
+		_glow.queue_redraw()
+		return
+	_t += delta
 	_flash = maxf(_flash - delta * 2.5, 0.0)
 	_barrel_recoil = maxf(_barrel_recoil - delta * 7.5, 0.0)
 	_cup_bounce = maxf(_cup_bounce - delta * 6.0, 0.0)
 	_elev_t = maxf(_elev_t - delta, 0.0)
-	position = _base + (Vector2(_rng.randf_range(-1, 1), _rng.randf_range(-1, 1)) * 9.0 * _shake * _shake if _shake > 0.0 else Vector2.ZERO)
 
 	if sim != null:
 		_cup_half = lerpf(_cup_half, sim.tray_half(), clampf(delta * 10.0, 0.0, 1.0))
@@ -211,6 +251,7 @@ func consume(events: Array[Dictionary]) -> void:
 				if loud:
 					Sfx.play(&"dent", _rng.randf_range(0.95, 1.1), -6.0)
 				_burst(e.pos, Color(0.95, 0.92, 0.84), 6, 140.0, 0.3)
+				shake(0.12)
 			&"kill":
 				if loud:
 					Sfx.play(&"kill", [1.0, 0.8, 1.2][Sim.BASE_KIND[e.type]] * _rng.randf_range(0.95, 1.05), -3.0)
@@ -218,6 +259,32 @@ func consume(events: Array[Dictionary]) -> void:
 				_burst(e.pos, c, 12, 240.0, 0.45, 500.0)
 				_shatter(e.pos, e.type, e.get("row", 0), e.gold)
 				_ring(e.pos, c, 34.0, 0.3)
+				# Breaks land with a beat: a gold piece or a hard one (two hits and
+				# up) holds a frame longer and shakes harder.
+				var heavy: bool = e.gold or Sim.KIND_HP[e.type] > 1
+				shake(0.3 if heavy else 0.2)
+				hit_stop(3 if heavy else 2)
+			&"boss_hit":
+				if loud:
+					Sfx.play(&"dent", _rng.randf_range(0.8, 0.9), -3.0)
+				_burst(e.pos, Look.GOLD, 10, 200.0, 0.35)
+				_ring(e.pos, Look.GOLD, 30.0, 0.25)
+				shake(0.35)
+				hit_stop(3)
+			&"boss_armor":
+				if loud:
+					Sfx.play(&"clash", 0.8, -10.0)
+				_burst(e.pos, Look.MUTED, 5, 120.0, 0.2)
+			&"boss_break":
+				if loud:
+					Sfx.play(&"jackpot")
+				shake(1.0)
+				hit_stop(4)
+				_flash = 0.8
+				_flash_color = Look.GOLD
+				_ring(e.pos, Look.GOLD, 150.0, 0.7)
+				_ring(e.pos, Look.PINK, 95.0, 0.5)
+				_burst(e.pos, Look.GOLD, 36, 340.0, 0.9, 420.0)
 			&"hit":
 				if int(e.lost) == 0:
 					if loud:
@@ -227,7 +294,8 @@ func consume(events: Array[Dictionary]) -> void:
 				else:
 					if loud:
 						Sfx.play(&"hit")
-					_shake = 1.0
+					shake(1.0)
+					hit_stop(3)
 					_flash = 0.6
 					_flash_color = Look.RED
 					_pop(e.pos + Vector2(0, -50), "-%d" % e.lost, Look.RED, 34)
@@ -246,6 +314,8 @@ func consume(events: Array[Dictionary]) -> void:
 				_burst(e.pos, Look.VIOLET, 24, 300.0, 0.7, 400.0)
 				_ring(e.pos, Look.GOLD, 60.0, 0.45)
 				_pop(e.pos + Vector2(0, 30), "+SPIN", Look.GOLD, 26)
+				shake(0.45)
+				hit_stop(3)
 			&"pocket":
 				_pocket_lit[e.pos] = 0.0
 				var col := _pocket_color(e.pocket)
@@ -292,10 +362,11 @@ func consume(events: Array[Dictionary]) -> void:
 			&"clear":
 				if loud:
 					Sfx.play(&"clear")
+				shake(0.3)
 			&"broke_house":
 				if loud:
 					Sfx.play(&"jackpot")
-				_shake = 0.7
+				shake(0.65)
 				_flash = 1.0
 				_flash_color = Look.GOLD
 				var center := Vector2(Tune.W * 0.5, 420.0)
@@ -313,7 +384,7 @@ func consume(events: Array[Dictionary]) -> void:
 			&"bust":
 				if loud:
 					Sfx.play(&"bust")
-				_shake = 0.8
+				shake(0.75)
 
 
 func _prize(prize: String, loud: bool) -> void:
@@ -324,6 +395,8 @@ func _prize(prize: String, loud: bool) -> void:
 	if loud:
 		Sfx.play(&"fever" if prize == "fever" else &"prize")
 	_pop(Tune.REEL_CENTER + Vector2(0, -70), label, Look.GOLD if prize != "fever" else Look.PINK, 40 if prize == "fever" else 30)
+	if prize == "fever":
+		shake(0.5)
 	_flash = 1.0 if prize == "fever" else 0.4
 	_flash_color = Look.PINK if prize == "fever" else Look.GOLD
 	_ring(Tune.REEL_CENTER, Look.GOLD, 160.0, 0.6)
