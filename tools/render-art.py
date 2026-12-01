@@ -1622,6 +1622,224 @@ def render_fixture_icons() -> None:
     render_to("fix_insurance.png")
 
 
+def _ico_stage(key: float = 72.0) -> tuple[bpy.types.Collection, bpy.types.Object]:
+    """A 128x128 fixture icon stage, tilted toward the camera like the others."""
+    col = reset_prop_stage(0.64, 128, 128, shadow_plane=True, shadow_z=-0.22, key_energy=key)
+    root = bpy.data.objects.new("FixRoot", None)
+    link_to(root, col)
+    root.rotation_euler = (math.radians(12.0), 0.0, 0.0)
+    return col, root
+
+
+def _part(obj: bpy.types.Object, col: bpy.types.Collection, mat: bpy.types.Material,
+          parent: bpy.types.Object | None, smooth: bool = True) -> bpy.types.Object:
+    link_to(obj, col)
+    if smooth:
+        _smooth(obj)
+    obj.data.materials.append(mat)
+    if parent is not None:
+        obj.parent = parent
+    return obj
+
+
+def _text(name: str, body: str, col: bpy.types.Collection, mat: bpy.types.Material, size: float,
+          loc: tuple[float, float, float], depth: float = 0.02,
+          parent: bpy.types.Object | None = None) -> bpy.types.Object:
+    curve = bpy.data.curves.new(name, "FONT")
+    curve.body = body
+    curve.size = size
+    curve.extrude = depth
+    curve.bevel_depth = depth * 0.25
+    curve.align_x = "CENTER"
+    curve.align_y = "CENTER"
+    obj = bpy.data.objects.new(name, curve)
+    obj.location = loc
+    link_to(obj, col)
+    obj.data.materials.append(mat)
+    if parent is not None:
+        obj.parent = parent
+    return obj
+
+
+def render_club_fixtures() -> None:
+    """The players' club fixtures (Club.FIXTURE_TIERS): 128x128 icons like the rest."""
+    gold = (0.98, 0.74, 0.18)
+    violet = (0.38, 0.14, 0.68)
+    green = (0.14, 0.96, 0.44)
+    ember = (1.0, 0.34, 0.06)
+    gold_mat = make_pbr("ClubGold", gold, metallic=0.96, roughness=0.16, coat=0.4, emission=gold, emit_str=0.2)
+
+    # Saucer bait: the croupier's violet saucer lowering a gold chip on a line.
+    col, root = _ico_stage()
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=40, ring_count=18, radius=0.19, location=(0.0, 0.11, 0.02))
+    body = _part(bpy.context.active_object, col,
+                 make_pbr("BaitSaucer", violet, metallic=0.75, roughness=0.22, coat=0.5), root)
+    body.scale = (1.0, 0.46, 0.32)
+    bpy.ops.mesh.primitive_torus_add(major_segments=40, minor_segments=10, major_radius=0.19, minor_radius=0.012,
+                                     location=(0.0, 0.11, 0.02))
+    rim = _part(bpy.context.active_object, col, gold_mat, root)
+    rim.scale = (1.0, 0.46, 1.0)
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=28, ring_count=14, radius=0.085, location=(0.0, 0.135, 0.05))
+    dome = _part(bpy.context.active_object, col, make_glass_sheen_mat("BaitDome", (0.55, 0.88, 1.0), alpha=0.3), root)
+    dome.scale = (1.0, 0.75, 0.8)
+    _pillar("BaitLine", col, (0.0, 0.06, 0.0), (0.0, -0.10, 0.0), 0.005,
+            make_pbr("BaitLineMat", (0.86, 0.9, 0.96), metallic=0.9, roughness=0.2), root)
+    bpy.ops.mesh.primitive_torus_add(major_segments=24, minor_segments=8, major_radius=0.026, minor_radius=0.006,
+                                     location=(0.0, -0.115, 0.0))
+    hook = _part(bpy.context.active_object, col, gold_mat, root)
+    hook.rotation_euler = (0.0, math.radians(90.0), 0.0)
+    bpy.ops.mesh.primitive_cylinder_add(vertices=40, radius=0.075, depth=0.03, location=(0.0, -0.19, 0.02),
+                                        rotation=(math.radians(70.0), 0.0, math.radians(12.0)))
+    chip = _part(bpy.context.active_object, col, gold_mat, root)
+    chip.modifiers.new("Bevel", "BEVEL").width = 0.006
+    render_to("fix_saucer_bait.png")
+
+    # Croupier's tip: a green dealer's visor over a short stack of gold chips.
+    col, root = _ico_stage()
+    for i in range(3):
+        bpy.ops.mesh.primitive_cylinder_add(vertices=40, radius=0.11, depth=0.04,
+                                            location=(0.02 * (i % 2), -0.13 + i * 0.045, -0.02 + i * 0.035),
+                                            rotation=(math.radians(64.0), 0.0, 0.0))
+        c = _part(bpy.context.active_object, col, gold_mat, root)
+        c.modifiers.new("Bevel", "BEVEL").width = 0.007
+    visor = extrude_2d_poly("Visor", [(-0.21, 0.0), (-0.13, 0.12), (0.13, 0.12), (0.21, 0.0), (0.0, -0.05)],
+                            -0.012, 0.012, bevel=0.008)
+    v = _part(visor, col, make_acrylic_mat("TipVisor", green, center_opacity=0.7, body_emit=1.4, edge_emit=2.6),
+              root, smooth=False)
+    v.location = (0.0, 0.07, 0.10)
+    v.rotation_euler = (math.radians(-28.0), 0.0, 0.0)
+    band = add_rounded_rect_mesh("VisorBand", 0.40, 0.035, 0.015, 0.03, bevel=0.006, segs=4)
+    b = _part(band, col, make_pbr("TipBand", (0.08, 0.1, 0.12), roughness=0.4), root, smooth=False)
+    b.location = (0.0, 0.19, 0.08)
+    _text("TipPlus", "+3", col, make_pbr("TipText", (1.0, 0.95, 0.8), roughness=0.2, emission=gold, emit_str=1.4),
+          0.11, (0.0, -0.02, 0.16), parent=root)
+    render_to("fix_croupier_tip.png")
+
+    # Hot rail: a brass guide rail glowing hot, a gold ball riding it into a spin lamp.
+    col, root = _ico_stage()
+    hot = make_pbr("HotRail", (0.9, 0.45, 0.15), metallic=0.85, roughness=0.25, emission=ember, emit_str=2.4)
+    _pillar("Rail", col, (-0.24, 0.12, 0.0), (0.16, -0.12, 0.0), 0.028, hot, root)
+    for t in (0.2, 0.5, 0.8):
+        x = -0.24 + 0.40 * t
+        y = 0.12 - 0.24 * t
+        _pillar(f"Post{t}", col, (x, y, 0.0), (x, y - 0.11, -0.05), 0.012,
+                make_pbr("RailPost", (0.85, 0.64, 0.25), metallic=0.95, roughness=0.2), root)
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=18, radius=0.07, location=(-0.08, 0.085, 0.06))
+    _part(bpy.context.active_object, col,
+          make_pbr("HotBall", gold, metallic=1.0, roughness=0.08, coat=0.6, emission=gold, emit_str=0.5), root)
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=12, radius=0.05, location=(0.2, -0.17, 0.02))
+    _part(bpy.context.active_object, col, make_pbr("SpinLamp", green, roughness=0.15, emission=green, emit_str=3.0), root)
+    render_to("fix_hot_rail.png")
+
+    # Golden touch: a gold ball under a x4 in ruby.
+    col, root = _ico_stage()
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=40, ring_count=24, radius=0.15, location=(0.0, 0.05, 0.0))
+    _part(bpy.context.active_object, col,
+          make_pbr("TouchBall", gold, metallic=1.0, roughness=0.06, coat=0.7, emission=gold, emit_str=0.45), root)
+    for i, (x, y) in enumerate([(-0.2, 0.2), (0.21, 0.17), (-0.22, -0.05), (0.2, -0.06)]):
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=0.025, location=(x, y, 0.04))
+        sp = _part(bpy.context.active_object, col,
+                   make_pbr("Sparkle", (1.0, 0.95, 0.7), roughness=0.1, emission=(1.0, 0.9, 0.5), emit_str=4.0),
+                   root, smooth=False)
+        sp.scale = (0.5, 1.6, 0.5)
+        sp.rotation_euler = (0.0, 0.0, math.radians(30.0 * i))
+    _text("TouchX4", "x4", col, make_pbr("TouchRuby", (0.85, 0.05, 0.16), roughness=0.15, coat=0.6,
+                                         emission=(1.0, 0.1, 0.3), emit_str=0.8),
+          0.17, (0.0, -0.17, 0.12), depth=0.03, parent=root)
+    render_to("fix_golden_touch.png")
+
+
+def render_launchers() -> None:
+    """Hulls for the club's launchers (Club.LAUNCHERS), framed like ship_hull, and
+    the Lancer's long barrel. Classic keeps ship_hull and ship_barrel."""
+
+    def hull_stage() -> tuple[bpy.types.Collection, bpy.types.Object]:
+        col = reset_prop_stage(0.90, 180, 104, shadow_plane=True, shadow_z=-0.10)
+        root = bpy.data.objects.new("ShipRoot", None)
+        link_to(root, col)
+        root.rotation_euler = (math.radians(10.0), 0.0, 0.0)
+        return col, root
+
+    hull_mat = make_pbr("ShipHull", (0.20, 0.24, 0.38), metallic=0.88, roughness=0.24, coat=0.4)
+
+    # Twin: two slim hulls side by side on a cross brace, green trim.
+    col, root = hull_stage()
+    green = (0.16, 0.98, 0.52)
+    trim = make_pbr("TwinTrim", green, metallic=0.25, roughness=0.15, emission=green, emit_str=2.2)
+    for s in (-1, 1):
+        h = extrude_2d_poly(f"TwinHull_{s}", [(-0.13, -0.13), (-0.10, 0.05), (0.10, 0.05), (0.13, -0.13),
+                                              (0.0, -0.16)], -0.05, 0.05, bevel=0.015)
+        h.location = (s * 0.17, 0.0, 0.0)
+        _part(h, col, hull_mat, root, smooth=False)
+        pod = add_rounded_rect_mesh(f"TwinPod_{s}", 0.07, 0.13, 0.03, 0.07, bevel=0.012, segs=4)
+        pod.location = (s * 0.32, -0.05, 0.02)
+        _part(pod, col, trim, root, smooth=False)
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=12, radius=0.022, location=(s * 0.17, -0.07, 0.06))
+        _part(bpy.context.active_object, col, trim, root)
+    brace = add_rounded_rect_mesh("TwinBrace", 0.26, 0.05, 0.02, 0.05, bevel=0.01, segs=4)
+    brace.location = (0.0, -0.02, 0.01)
+    _part(brace, col, make_pbr("TwinBraceMat", (0.72, 0.76, 0.85), metallic=0.95, roughness=0.2), root, smooth=False)
+    render_to("ship_hull_twin.png")
+
+    # Magnet: a broad hull slung under a red horseshoe magnet with silver poles.
+    col, root = hull_stage()
+    violet = (0.66, 0.40, 1.0)
+    trim = make_pbr("MagTrim", violet, metallic=0.25, roughness=0.15, emission=violet, emit_str=2.2)
+    hull = extrude_2d_poly("MagHull", [(-0.36, -0.08), (-0.30, 0.04), (0.30, 0.04), (0.36, -0.08), (0.20, -0.15),
+                                       (-0.20, -0.15)], -0.05, 0.05, bevel=0.015)
+    _part(hull, col, hull_mat, root, smooth=False)
+    red = make_pbr("MagRed", (0.86, 0.08, 0.12), metallic=0.3, roughness=0.25, coat=0.6)
+    curve = bpy.data.curves.new("Horseshoe", "CURVE")
+    curve.dimensions = "3D"
+    curve.bevel_depth = 0.04
+    curve.bevel_resolution = 4
+    sp = curve.splines.new("POLY")
+    arc = [(math.cos(a) * 0.24, -0.02 - math.sin(a) * 0.10, 0.07) for a in
+           [math.pi * i / 16.0 for i in range(17)]]
+    sp.points.add(len(arc) - 1)
+    for i, (x, y, z) in enumerate(arc):
+        sp.points[i].co = (x, y, z, 1.0)
+    shoe = bpy.data.objects.new("Horseshoe", curve)
+    link_to(shoe, col)
+    shoe.data.materials.append(red)
+    shoe.parent = root
+    for s in (-1, 1):
+        bpy.ops.mesh.primitive_cylinder_add(vertices=20, radius=0.042, depth=0.06, location=(s * 0.24, 0.02, 0.07),
+                                            rotation=(math.radians(90.0), 0.0, 0.0))
+        _part(bpy.context.active_object, col,
+              make_pbr("MagPole", (0.86, 0.9, 0.96), metallic=0.95, roughness=0.15), root)
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=12, radius=0.022, location=(s * 0.33, -0.05, 0.04))
+        _part(bpy.context.active_object, col, trim, root)
+    render_to("ship_hull_magnet.png")
+
+    # Lancer: a narrow arrowhead hull with pink fins.
+    col, root = hull_stage()
+    pink = (1.0, 0.22, 0.6)
+    trim = make_pbr("LanceTrim", pink, metallic=0.25, roughness=0.15, emission=pink, emit_str=2.2)
+    hull = extrude_2d_poly("LanceHull", [(-0.20, -0.12), (-0.07, 0.08), (0.0, 0.12), (0.07, 0.08), (0.20, -0.12),
+                                         (0.0, -0.07)], -0.05, 0.05, bevel=0.015)
+    _part(hull, col, hull_mat, root, smooth=False)
+    for s in (-1, 1):
+        fin = extrude_2d_poly(f"Fin_{s}", [(0.0, 0.0), (s * 0.16, -0.10), (s * 0.12, -0.14), (0.0, -0.06)],
+                              -0.02, 0.02, bevel=0.008)
+        fin.location = (s * 0.17, -0.0, 0.0)
+        _part(fin, col, trim, root, smooth=False)
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=12, radius=0.026, location=(0.0, -0.03, 0.06))
+    _part(bpy.context.active_object, col, trim, root)
+    render_to("ship_hull_lancer.png")
+
+    # The Lancer's barrel: a long silver lance with a gold point.
+    col = reset_prop_stage(0.20, 40, 72, shadow_plane=False)
+    bpy.ops.mesh.primitive_cylinder_add(vertices=28, radius=0.026, depth=0.20, location=(0, -0.01, 0),
+                                        rotation=(math.pi * 0.5, 0, 0))
+    _part(bpy.context.active_object, col, make_pbr("LanceShaft", (0.72, 0.76, 0.85), metallic=0.95, roughness=0.2), None)
+    bpy.ops.mesh.primitive_cone_add(vertices=28, radius1=0.036, radius2=0.0, depth=0.07, location=(0, 0.12, 0),
+                                    rotation=(-math.pi * 0.5, 0, 0))
+    _part(bpy.context.active_object, col,
+          make_pbr("LancePoint", (1.0, 0.76, 0.2), metallic=0.95, roughness=0.12, emission=pink, emit_str=0.8), None)
+    render_to("ship_barrel_lancer.png")
+
+
 def optimize_pngs() -> None:
     pngs = sorted(os.path.join(OUT_DIR, f) for f in os.listdir(OUT_DIR) if f.endswith(".png"))
     if not pngs:
@@ -1650,6 +1868,7 @@ def main() -> None:
         "reels": [render_reels],
         "ship": [render_ship_and_saucer],
         "fixtures": [render_fixture_icons],
+        "club": [render_club_fixtures, render_launchers],
     }
     for name, fns in sections.items():
         if not only or name in only:

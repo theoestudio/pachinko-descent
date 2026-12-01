@@ -123,7 +123,7 @@ static func ship(ci: CanvasItem, x: float, y: float, tilt: float, tray_half: flo
 
 static func ship_back(ci: CanvasItem, x: float, y: float, tilt: float, tray_half: float,
 		fever: bool, blink: bool, recoil := 0.0, cup_bounce := 0.0,
-		barrels := 1, pierce_primed := false, deep_cup := 0) -> void:
+		barrels := 1, pierce_primed := false, deep_cup := 0, launcher := &"classic") -> void:
 	if blink:
 		return
 	if not Art.has(&"ship_hull"):
@@ -134,10 +134,14 @@ static func ship_back(ci: CanvasItem, x: float, y: float, tilt: float, tray_half
 	var bank := tilt * 0.07
 	var hull_tint := Color(1.16, 0.80, 1.04) if fever else Color.WHITE
 	var offsets: Array = [0.0] if barrels <= 1 else ([-11.0, 11.0] if barrels == 2 else [-14.0, 0.0, 14.0])
+	# The Twin fires a pair (Club.TWIN_GAP either side) from each barrel.
+	if launcher == &"twin":
+		offsets = [-Club.TWIN_GAP, Club.TWIN_GAP] if barrels <= 1 else [-19.0, -7.0, 7.0, 19.0]
+	var barrel_key := &"ship_barrel_lancer" if launcher == &"lancer" and Art.has(&"ship_barrel_lancer") else &"ship_barrel"
 	for ox: float in offsets:
-		var bscl := Vector2(0.86, 0.90) if (barrels >= 3 and absf(ox) > 1.0) else Vector2.ONE
+		var bscl := Vector2(0.86, 0.90) if (offsets.size() >= 3 and absf(ox) > 1.0) else Vector2.ONE
 		var bp := p + Vector2(lean + ox, -15.0 + recoil * 5.5)
-		Art.draw(ci, &"ship_barrel", bp, Vector2(20, 36), bank, bscl)
+		Art.draw(ci, barrel_key, bp, Vector2(20, 36), bank, bscl)
 		if pierce_primed:
 			var tip := p + Vector2(lean + ox, -31.0 + recoil * 5.5)
 			ci.draw_colored_polygon(PackedVector2Array([
@@ -146,7 +150,10 @@ static func ship_back(ci: CanvasItem, x: float, y: float, tilt: float, tray_half
 			ci.draw_colored_polygon(PackedVector2Array([
 				tip + Vector2(0, -5), tip + Vector2(2.0, 0), tip + Vector2(0, 2.5), tip + Vector2(-2.0, 0)
 			]), Color(1, 1, 1, 0.95))
-	Art.draw(ci, &"ship_hull", p + Vector2(0, 4), Vector2(90, 52), bank, Vector2.ONE, hull_tint)
+	var hull_key := StringName("ship_hull_" + String(launcher))
+	if not Art.has(hull_key):
+		hull_key = &"ship_hull"
+	Art.draw(ci, hull_key, p + Vector2(0, 4), Vector2(90, 52), bank, Vector2.ONE, hull_tint)
 	var cup_w := maxf(tray_half * 2.55, 68.0)
 	var cup_h := 32.0 + deep_cup * 3.5
 	var cup_y := -10.0 + deep_cup * 1.2 + cup_bounce * 3.0
@@ -204,6 +211,8 @@ static func ball(ci: CanvasItem, p: Vector2, gold: bool, scale := 1.0, alpha := 
 		ci.draw_circle(p + Vector2(-2.4, -2.6), 2.2 * scale, Color(1, 1, 1, 0.95 * alpha))
 
 
+## A pin, its brass tinted to the floor's metal (Look.FLOOR_THEMES `pin`); a gold
+## pin is brighter and ringed.
 ## A pin, its brass tinted to the floor's metal (Look.FLOOR_THEMES `pin`); a gold
 ## pin is brighter and ringed.
 static func pin(ci: CanvasItem, p: Vector2, tint := Color.WHITE, gold := false) -> void:

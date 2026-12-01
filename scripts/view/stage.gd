@@ -620,7 +620,7 @@ func _draw_field_back() -> void:
 	var deep_cup := s.level(&"deep_cup")
 	if s.phase != Sim.Phase.BUST or s.bust_reason != "invaded":
 		Sprites.ship_back(ci, s.ship_x, Tune.SHIP_Y, clampf(s.ship_vx / Tune.SHIP_SPEED, -1, 1),
-			_cup_half, s.fever_t > 0.0, blink, _barrel_recoil, _cup_bounce, barrels, p_primed, deep_cup)
+			_cup_half, s.fever_t > 0.0, blink, _barrel_recoil, _cup_bounce, barrels, p_primed, deep_cup, s.launcher)
 
 
 func _reels(ci: CanvasItem) -> void:

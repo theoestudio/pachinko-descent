@@ -26,6 +26,8 @@ const NAMES := [
 	&"fix_loaded_seven", &"fix_deep_holds", &"fix_long_fever", &"fix_sticky_prizes",
 	&"fix_deep_cup", &"fix_wide_cup", &"fix_quick_reload", &"fix_twin_barrel", &"fix_piercing_tips",
 	&"fix_interest", &"fix_comps", &"fix_padded_rail", &"fix_insurance",
+	&"fix_saucer_bait", &"fix_croupier_tip", &"fix_hot_rail", &"fix_golden_touch",
+	&"ship_hull_twin", &"ship_hull_magnet", &"ship_hull_lancer", &"ship_barrel_lancer",
 ]
 
 

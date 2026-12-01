@@ -114,6 +114,16 @@ func _run() -> void:
 	await _wait(0.5)
 	await _shot("08c-fixtures-play")
 
+	# The club's launchers, each with the club's fixtures in the rack.
+	for l in [&"twin", &"magnet", &"lancer"]:
+		main.start_arcade()
+		s = main.sim
+		s.launcher = l
+		s.fixtures = {&"saucer_bait": 1, &"croupier_tip": 1, &"hot_rail": 1, &"golden_touch": 1}
+		s.pool.append_array([&"saucer_bait", &"croupier_tip", &"hot_rail", &"golden_touch"])
+		await _wait(0.6)
+		await _shot("20-launcher-%s" % l)
+
 	# Floor themes, floor guards, elevator dial and the Vault broken.
 	for w in [4, 5, 9, 13, Tune.VAULT_WAVE, Tune.VAULT_WAVE + 1]:
 		main.start_arcade()
