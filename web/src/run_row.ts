@@ -35,8 +35,8 @@ export const KEYS = [
 ] as const;
 
 /** The rules the current build plays (Tune.RULES in the game). */
-export const RULES = 2;
-/** Floors under rules 2 (Tune.FLOORS, Tune.WAVES_PER_FLOOR); After Hours is floor 6. */
+export const RULES = 3;
+/** Floors since rules 2 (Tune.FLOORS, Tune.WAVES_PER_FLOOR); After Hours is floor 6. */
 const FLOORS = 5;
 const WAVES_PER_FLOOR = 4;
 

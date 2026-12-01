@@ -292,6 +292,14 @@ func consume(events: Array[Dictionary]) -> void:
 				var heavy: bool = e.gold or Sim.KIND_HP[e.type] > 1
 				shake(0.3 if heavy else 0.2)
 				hit_stop(3 if heavy else 2)
+			&"chain":
+				if e.pay > 0:
+					if loud:
+						Sfx.play(&"prize", 1.0 + 0.05 * minf(e.n / Tune.CHAIN_STEP, 6.0), -6.0)
+					_pop(e.pos + Vector2(0, -34), "CHAIN %d  +%d" % [e.n, e.pay], Look.GOLD, 26)
+					_ring(e.pos, Look.GOLD, 46.0, 0.35)
+				elif e.n >= 3:
+					_pop(e.pos + Vector2(0, -30), "x%d" % e.n, Look.PINK, 18)
 			&"boss_hit":
 				if loud:
 					Sfx.play(&"dent", _rng.randf_range(0.8, 0.9), -3.0)

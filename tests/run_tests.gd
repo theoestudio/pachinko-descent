@@ -217,6 +217,34 @@ func _economy() -> void:
 	t = s.tray
 	check(s._pocketed(ball, pk.pos + Vector2(0, -6)), "a ball crossing the mouth is pocketed")
 	check(s.tray == t + pk.pay * Tune.GOLD_MULT, "gold pays triple")
+	_chain()
+
+
+## Quick bolt kills chain: every CHAIN_STEP links pays a little, a slow kill or a
+## new wave starts over.
+func _chain() -> void:
+	var s := Sim.create(3)
+	var t := s.tray
+	var paid := 0
+	for i in Tune.CHAIN_STEP * 2:
+		s._chain_kill(Vector2.ZERO)
+		s._chain_t = Tune.CHAIN_WINDOW * 0.5
+		for e in s.events:
+			if e.kind == &"chain":
+				paid += e.pay
+		s.events.clear()
+	check(s.chain == Tune.CHAIN_STEP * 2, "quick kills link into one chain")
+	check(paid == 3 and s.tray == t + 3, "links %d and %d pay 1 and 2 (paid %d)" % [Tune.CHAIN_STEP, Tune.CHAIN_STEP * 2, paid])
+	s._chain_t = Tune.CHAIN_WINDOW + 0.01
+	s._chain_kill(Vector2.ZERO)
+	check(s.chain == 1, "a slow kill starts a new chain")
+	s.chain = Tune.CHAIN_STEP * 40 - 1
+	s._chain_t = 0.0
+	t = s.tray
+	s._chain_kill(Vector2.ZERO)
+	check(s.tray == t + Tune.CHAIN_PAY_MAX, "a long chain pays at most CHAIN_PAY_MAX")
+	s.start_wave(2)
+	check(s.chain == 0, "a new wave starts without a chain")
 
 
 func _phases() -> void:

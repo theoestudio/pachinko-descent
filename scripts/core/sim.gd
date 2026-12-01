@@ -118,6 +118,11 @@ var holds := 0
 var spin := {}
 var last_symbols := PackedInt32Array([Reels.Sym.SEVEN, Reels.Sym.BAR, Reels.Sym.CHERRY])
 
+## The kill chain: bolt kills each within Tune.CHAIN_WINDOW of the last, and
+## seconds since the last one.
+var chain := 0
+var _chain_t := 99.0
+
 var fever_t := 0.0
 var spread_t := 0.0
 var pierce_t := 0.0
@@ -191,6 +196,8 @@ func start_wave(n: int) -> void:
 	invaders.clear()
 	shots.clear()
 	saucer_on = false
+	chain = 0
+	_chain_t = 99.0
 	var wrng := RandomNumberGenerator.new()
 	wrng.seed = mix(run_seed, 100 + n)
 	var plan := Floors.plan(n, wrng)
@@ -475,6 +482,7 @@ func step(move: float, target: float, fire: bool) -> void:
 	cool -= dt
 	invuln -= dt
 	if playing:
+		_chain_t += dt
 		_tick_powers(dt)
 		if fire:
 			_fire()
@@ -603,6 +611,7 @@ func _bolt_hits_invader(b: Bolt) -> bool:
 			inv.hit_t = 0.0
 			if inv.hp <= 0:
 				_kill(inv, p)
+				_chain_kill(p)
 			else:
 				if inv.kind == Kind.STACK:
 					_drop(p + Vector2(0, 6), inv.gold)
@@ -617,6 +626,19 @@ func _kill(inv: Invader, p: Vector2) -> void:
 	_emit(&"kill", {pos = p, type = inv.kind, gold = inv.gold, row = inv.row})
 	for i in KIND_BALLS[inv.kind]:
 		_drop(p + Vector2(_rng.randf_range(-8, 8), _rng.randf_range(-4, 4)), inv.gold)
+
+
+## A bolt broke a piece: the chain grows if it came within CHAIN_WINDOW of the
+## last, and every CHAIN_STEP links pays a ball per CHAIN_STEP (up to CHAIN_PAY_MAX).
+## Each link from the second on emits `chain` with its count and pay (often 0).
+func _chain_kill(p: Vector2) -> void:
+	chain = chain + 1 if _chain_t <= Tune.CHAIN_WINDOW else 1
+	_chain_t = 0.0
+	if chain < 2:
+		return
+	var pay := mini(chain / Tune.CHAIN_STEP, Tune.CHAIN_PAY_MAX) if chain % Tune.CHAIN_STEP == 0 else 0
+	tray += pay
+	_emit(&"chain", {pos = p, n = chain, pay = pay})
 
 
 func _drop(p: Vector2, gold: bool) -> void:

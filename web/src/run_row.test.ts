@@ -4,7 +4,7 @@ import { parseRunRow } from './run_row.ts';
 
 const good = {
   mode: 'daily', daily: 4, outcome: 'cashed', waves: 4, payout: 212, peak: 240, shots: 260, kills: 180,
-  hits: 3, spins: 9, fevers: 1, pocketed: 70, caught: 40, official: true, rules: 2, bought: 2,
+  hits: 3, spins: 9, fevers: 1, pocketed: 70, caught: 40, official: true, rules: 3, bought: 2,
 };
 
 test('accepts what the game sends', () => {
@@ -30,8 +30,9 @@ test('the floor comes from the waves: cleared for a cash-out, plus the bust wave
 
 test('rules and fixtures', () => {
   assert.equal(parseRunRow({ ...good, rules: 1 }), null, 'only the current rules name themselves');
-  assert.equal(parseRunRow({ ...good, rules: 3 }), null);
-  assert.equal(parseRunRow({ ...good, bought: undefined }), null, 'rules 2 sends what it bought');
+  assert.equal(parseRunRow({ ...good, rules: 2 }), null, 'the descent before the kill chain and floor boards');
+  assert.equal(parseRunRow({ ...good, rules: 4 }), null);
+  assert.equal(parseRunRow({ ...good, bought: undefined }), null, 'the current rules send what they bought');
   const { bought: _b, ...half } = good;
   assert.equal(parseRunRow(half), null, 'rules without fixtures');
   assert.equal(parseRunRow({ ...good, bought: -1 }), null);
