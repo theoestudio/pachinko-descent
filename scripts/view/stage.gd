@@ -56,6 +56,8 @@ const ELEV_LEN := 0.85
 const HOLD_GAP := 8
 ## Reel symbols a second, and how hard the reach's last reel eases into its stop.
 const REEL_SPEED := 11.0
+## A pocket paying this much or more sets off the jackpot sequence.
+const JACKPOT_PAY := 15
 const REACH_EASE := 2.4
 var _face_state: Array = []
 var _elev_t := 0.0
@@ -355,6 +357,8 @@ func consume(events: Array[Dictionary]) -> void:
 					mode = &"pocket", pos = bpos, target = e.pos,
 					vy = clampf(bvel.y * 0.45, 70.0, 180.0), gold = e.gold, t = 0.0, life = 0.24,
 				})
+				if e.pay >= JACKPOT_PAY:
+					_jackpot(e.pos, e.pay, loud)
 			&"catch":
 				if loud:
 					Sfx.play(&"catch", 1.2 if e.gold else _rng.randf_range(0.95, 1.08), -6.0)
@@ -426,6 +430,30 @@ func _prize(prize: String, loud: bool) -> void:
 	_flash = 1.0 if prize == "fever" else 0.4
 	_flash_color = Look.PINK if prize == "fever" else Look.GOLD
 	_ring(Tune.REEL_CENTER, Look.GOLD, 160.0, 0.6)
+
+
+## A pocket paid JACKPOT_PAY or more (a gold ball in a tulip or the open
+## attacker): the cabinet goes off. Lamps flash, the board jolts and holds, and a
+## fountain of balls jumps out of the pocket under a big count.
+func _jackpot(at: Vector2, pay: int, loud: bool) -> void:
+	if loud:
+		Sfx.play(&"jackpot", 1.0, -4.0)
+	shake(0.6)
+	hit_stop(4)
+	_flash = maxf(_flash, 0.7)
+	_flash_color = Look.GOLD
+	_ring(at, Look.GOLD, 120.0, 0.7)
+	_ring(at, Look.PINK, 80.0, 0.55)
+	_ring(at, Look.CYAN, 48.0, 0.4)
+	_burst(at, Look.GOLD, 28, 300.0, 0.8, 360.0)
+	for i in mini(pay, 24):
+		var a := -PI * 0.5 + _rng.randf_range(-0.7, 0.7)
+		var spd := _rng.randf_range(280.0, 560.0)
+		_fx.append({
+			kind = &"ball", pos = at + Vector2(_rng.randf_range(-10, 10), -6),
+			vel = Vector2(cos(a), sin(a)) * spd, t = 0.0, life = 1.3, grav = 1000.0, gold = i % 3 == 0,
+		})
+	_pop(at + Vector2(0, -70), "JACKPOT", Look.GOLD, 40)
 
 
 func _pocket_color(kind: int) -> Color:
