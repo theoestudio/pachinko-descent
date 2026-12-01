@@ -44,6 +44,10 @@ var _tulip_open := {}
 var _cup_half := Tune.TRAY_HALF
 var _barrel_recoil := 0.0
 var _cup_bounce := 0.0
+## The tray as the HUD shows it: it rolls toward the real count, like a cabinet's
+## ball meter, and remembers which way it last rolled for its colour.
+var _tray_shown := 0.0
+var _tray_dir := 0
 
 const ELEV_LEN := 0.85
 ## Physics frames after a hit-stop before another may start.
@@ -83,6 +87,8 @@ func show_sim(s: Sim, is_demo: bool) -> void:
 	_hold = 0
 	_hold_cool = 0
 	_cup_half = s.tray_half() if s else Tune.TRAY_HALF
+	_tray_shown = float(s.tray) if s else 0.0
+	_tray_dir = 0
 	_barrel_recoil = 0.0
 	_cup_bounce = 0.0
 	_face.queue_redraw()
@@ -146,6 +152,7 @@ func _process(delta: float) -> void:
 	_elev_t = maxf(_elev_t - delta, 0.0)
 
 	if sim != null:
+		_roll_tray(delta)
 		_cup_half = lerpf(_cup_half, sim.tray_half(), clampf(delta * 10.0, 0.0, 1.0))
 		for i in sim.board.pockets.size():
 			var pk: Dictionary = sim.board.pockets[i]
@@ -203,6 +210,19 @@ func _process(delta: float) -> void:
 	_field_front.queue_redraw()
 	_glow.queue_redraw()
 	_hud.queue_redraw()
+
+
+## Rolls the shown tray toward the real one: a ball or two ticks over at once,
+## a big payout or spill takes about half a second whatever its size.
+func _roll_tray(delta: float) -> void:
+	var gap := float(sim.tray) - _tray_shown
+	if absf(gap) < 0.5:
+		_tray_shown = float(sim.tray)
+		_tray_dir = 0
+		return
+	_tray_dir = 1 if gap > 0.0 else -1
+	var rate := maxf(absf(gap) * 6.0, 24.0)
+	_tray_shown = move_toward(_tray_shown, float(sim.tray), rate * delta)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -726,7 +746,14 @@ func _draw_hud() -> void:
 	Sprites.ball(ci, Vector2(Tune.LEFT + 16, 52), false, 1.1)
 	var low := s.tray < 10 and s.phase == Sim.Phase.PLAYING
 	var tc := Look.RED if low and int(_t * 4.0) % 2 == 0 else Look.INK
-	ci.draw_string(Look.display, Vector2(Tune.LEFT + 34, 66), str(s.tray), HORIZONTAL_ALIGNMENT_LEFT, -1, 40, tc)
+	# While it rolls by more than a shot or a catch the count glows gold going
+	# up and red going down.
+	var rolling := absf(float(s.tray) - _tray_shown) >= 2.0
+	if rolling:
+		tc = Look.GOLD if _tray_dir > 0 else Look.RED.lightened(0.2)
+	var shown := roundi(_tray_shown)
+	var big := rolling and absf(float(s.tray) - _tray_shown) > 8.0
+	ci.draw_string(Look.display, Vector2(Tune.LEFT + 34, 66), str(shown), HORIZONTAL_ALIGNMENT_LEFT, -1, 44 if big else 40, tc)
 	ci.draw_string(Look.sans_bold, Vector2(Tune.LEFT + 36, 86), "BALLS", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Look.MUTED)
 	var is_guard := Floors.is_guard(s.wave)
 	var head := "FLOOR %d · %s" % [s.floor_number(), "GUARD" if is_guard else "WAVE %d" % s.wave_in_floor()]
