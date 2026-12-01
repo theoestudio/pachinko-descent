@@ -4,6 +4,10 @@ extends Node
 ## be tied to the same person. Only the production web build sends anything.
 ## The reply is that run's leaderboard (web/src/board.ts): the top cash-outs and, for a
 ## counted cash-out, its rank. It arrives as `board_received`.
+##
+## It also starts the studio funnel (Funnel, scripts/core/funnel.gd): the arrival at boot and
+## "tap" on a "More from Twinspear" link here, "play" and "goal" (a run started, its first
+## wave cleared) from main.gd, each at most once per page load.
 
 ## The leaderboard for the latest finished run: {mode, daily, top: [{payout, waves}],
 ## total, rank (or null)}.
@@ -21,6 +25,7 @@ var _serial := 0
 func _ready() -> void:
 	if OS.has_feature("web") and not OS.is_debug_build():
 		_enabled = str(JavaScriptBridge.eval("location.hostname", true)) == HOST
+	Funnel.start(HOST)
 
 
 ## Builds the row for a finished Sim. Public so the tests can check its shape.
@@ -74,6 +79,7 @@ static func promo_row(to: String, where: String) -> Dictionary:
 
 
 func promo(to: String, where: String) -> void:
+	Funnel.step("tap")
 	if not _enabled:
 		return
 	var req := HTTPRequest.new()

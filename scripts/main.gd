@@ -139,6 +139,7 @@ func _again() -> void:
 
 func _begin(s: Sim) -> void:
 	Sfx.music_for(&"run")
+	Funnel.step("play")
 	sim = s
 	_finished = false
 	_tracker = Challenges.Tracker.new()
@@ -268,6 +269,8 @@ func _physics_process(_delta: float) -> void:
 	for e in sim.events:
 		match e.kind:
 			&"clear":
+				# The funnel's goal: the player understood the game once a wave falls.
+				Funnel.step("goal")
 				if sim.boss:
 					ui.banner("%s IS BROKEN" % Bosses.name_of(sim.boss.id).to_upper(),
 						"floor %d cleared · clear bonus +%d" % [sim.floor_number(), e.bonus], 1.4, Look.GOLD)
