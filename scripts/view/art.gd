@@ -28,6 +28,12 @@ const NAMES := [
 	&"fix_interest", &"fix_comps", &"fix_padded_rail", &"fix_insurance",
 	&"fix_saucer_bait", &"fix_croupier_tip", &"fix_hot_rail", &"fix_golden_touch",
 	&"ship_hull_twin", &"ship_hull_magnet", &"ship_hull_lancer", &"ship_barrel_lancer",
+	&"stack_layer_red", &"stack_layer_blue", &"stack_layer_green", &"stack_layer_gold",
+	&"die_loaded_red_1", &"die_loaded_red_2", &"die_loaded_red_3",
+	&"die_loaded_red_4", &"die_loaded_red_5", &"die_loaded_red_6",
+	&"die_loaded_gold_1", &"die_loaded_gold_2", &"die_loaded_gold_3",
+	&"die_loaded_gold_4", &"die_loaded_gold_5", &"die_loaded_gold_6",
+	&"disc_red", &"disc_gold", &"bandit_red", &"bandit_gold", &"card_back",
 ]
 
 

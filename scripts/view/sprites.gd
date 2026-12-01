@@ -7,6 +7,7 @@ const CHIP_COLORS := [Color(0.92, 0.2, 0.32), Color(0.2, 0.55, 1.0), Color(0.15,
 const CHIP_ART := [&"chip_red", &"chip_blue", &"chip_green"]
 const SHARD_ART := [&"shard_red", &"shard_blue", &"shard_green"]
 const SYMBOL_ART := [&"sym_seven", &"sym_bar", &"sym_cherry", &"sym_bell", &"sym_star", &"sym_chip"]
+const STACK_ART := [&"stack_layer_red", &"stack_layer_blue", &"stack_layer_green"]
 
 
 static func invader(ci: CanvasItem, p: Vector2, kind: int, gold: bool, frame: int,
@@ -23,11 +24,9 @@ static func invader(ci: CanvasItem, p: Vector2, kind: int, gold: bool, frame: in
 		Sim.Kind.STACK:
 			_stack(ci, p, gold, frame, row, hp, ph, look_dir, flash)
 		Sim.Kind.DEALT:
-			_card(ci, p, gold, frame, ph, flash)
-			ci.draw_arc(p, 25.0, 0.0, TAU, 24, Color(Look.PINK, 0.7), 2.0, true)
+			_dealt(ci, p, gold, frame, ph, flash, piece.dive if piece else -1.0)
 		Sim.Kind.LOADED:
-			_die(ci, p, gold, frame, 2, ph, flash)
-			_pips_badge(ci, p, hp)
+			_loaded(ci, p, gold, frame, hp, ph, flash)
 		Sim.Kind.DISC:
 			_disc(ci, p, gold, piece.spin if piece else 0.0)
 		Sim.Kind.BANDIT:
@@ -79,20 +78,57 @@ static func _die(ci: CanvasItem, p: Vector2, gold: bool, frame: int, hp: int,
 
 
 static func _card(ci: CanvasItem, p: Vector2, gold: bool, frame: int,
-		phase: float, flash: float) -> void:
+		phase: float, flash: float, face := &"", flip := 1.0, lean := 0.0) -> void:
 	var key: StringName = &"card_gold" if gold else &"card_red"
+	if face != &"" and Art.has(face):
+		key = face
 	if not Art.has(key):
 		_card_fallback(ci, p, gold, frame)
 		return
 	var arm_key: StringName = &"card_arm_gold" if gold else &"card_arm_red"
 	var hop := -absf(sin(phase)) * 2.0
 	var tilt := sin(phase) * 0.08
-	var scl := Vector2(1.0 + flash * 0.16, 1.0 - flash * 0.14)
+	var scl := Vector2((1.0 + flash * 0.16) * flip, 1.0 - flash * 0.14)
 	var center := p + Vector2(0, hop)
 	var wave := sin(phase) * 0.48
-	Art.draw(ci, arm_key, center + Vector2(-13, 0), Vector2(18, 18), -wave, Vector2(-1.0, 1.0))
-	Art.draw(ci, arm_key, center + Vector2(13, 0), Vector2(18, 18), wave, Vector2.ONE)
-	Art.draw(ci, key, center, Vector2(44, 55), tilt, scl)
+	Art.draw(ci, arm_key, center + Vector2(-13 * flip, 0), Vector2(18, 18), -wave + lean, Vector2(-1.0, 1.0))
+	Art.draw(ci, arm_key, center + Vector2(13 * flip, 0), Vector2(18, 18), wave + lean, Vector2.ONE)
+	Art.draw(ci, key, center, Vector2(44, 55), tilt + lean, scl)
+
+
+## A dealt card waits face down in the formation. Diving, it flips face up over
+## the first quarter of the swoop and leans into its swing.
+static func _dealt(ci: CanvasItem, p: Vector2, gold: bool, frame: int, phase: float, flash: float,
+		dive: float) -> void:
+	if not Art.has(&"card_back"):
+		_card(ci, p, gold, frame, phase, flash)
+		ci.draw_arc(p, 25.0, 0.0, TAU, 24, Color(Look.PINK, 0.7), 2.0, true)
+		return
+	if dive < 0.0:
+		_card(ci, p, gold, frame, phase, flash, &"card_gold" if gold else &"card_back")
+		return
+	var k := clampf(dive / 0.25, 0.0, 1.0)
+	var flip := maxf(absf(cos(k * PI)), 0.08)
+	var face: StringName = &"card_back" if k < 0.5 and not gold else (&"card_gold" if gold else &"card_red")
+	_card(ci, p, gold, frame, phase, flash, face, flip, sin(dive * TAU) * 0.45)
+
+
+## A loaded die: a translucent red die showing its pips (its hits left) with its
+## gold weight inside.
+static func _loaded(ci: CanvasItem, p: Vector2, gold: bool, frame: int, hp: int,
+		phase: float, flash: float) -> void:
+	var key := StringName("die_loaded_%s_%d" % ["gold" if gold else "red", clampi(hp, 1, 6)])
+	if not Art.has(key):
+		_die(ci, p, gold, frame, 2, phase, flash)
+		_pips_badge(ci, p, hp)
+		return
+	for s in [-1.0, 1.0]:
+		var lift := maxf(sin(phase) * s, 0.0) * 3.0
+		Art.draw(ci, &"die_foot_gold" if gold else &"die_foot_ivory", p + Vector2(s * 8.5, 14.5 - lift), Vector2(14, 14),
+			0.0, Vector2.ONE, Color(1.0, 0.55, 0.55) if not gold else Color.WHITE)
+	var hop := -absf(cos(phase)) * 1.8
+	var scl := Vector2(1.0 + flash * 0.16, 1.0 - flash * 0.14)
+	Art.draw(ci, key, p + Vector2(0, hop), Vector2(46, 46), sin(phase) * 0.06, scl)
 
 
 static func shard(ci: CanvasItem, p: Vector2, type: int, row: int, gold: bool,
@@ -211,8 +247,6 @@ static func ball(ci: CanvasItem, p: Vector2, gold: bool, scale := 1.0, alpha := 
 		ci.draw_circle(p + Vector2(-2.4, -2.6), 2.2 * scale, Color(1, 1, 1, 0.95 * alpha))
 
 
-## A pin, its brass tinted to the floor's metal (Look.FLOOR_THEMES `pin`); a gold
-## pin is brighter and ringed.
 ## A pin, its brass tinted to the floor's metal (Look.FLOOR_THEMES `pin`); a gold
 ## pin is brighter and ringed.
 static func pin(ci: CanvasItem, p: Vector2, tint := Color.WHITE, gold := false) -> void:
@@ -396,6 +430,13 @@ static func _pocket_rect_fallback(ci: CanvasItem, p: Vector2, half: float, c: Co
 ## A chip stack: one chip for each layer left, offset like a short tower.
 static func _stack(ci: CanvasItem, p: Vector2, gold: bool, frame: int, row: int, hp: int,
 		phase: float, look_dir: Vector2, flash: float) -> void:
+	if Art.has(&"stack_layer_red"):
+		# The chip stands on the layers it has left, the lowest drawn first.
+		for i in range(hp - 1, 0, -1):
+			var key: StringName = &"stack_layer_gold" if gold else STACK_ART[(row + i) % STACK_ART.size()]
+			Art.draw(ci, key, p + Vector2(0, 10.0 + 6.0 * (i - 1)), Vector2(46, 23))
+		_chip(ci, p - Vector2(0, 3.0 * (hp - 1)), gold, frame, row, phase, look_dir, flash)
+		return
 	var base: Color = Look.GOLD if gold else CHIP_COLORS[row % CHIP_COLORS.size()]
 	for i in range(hp - 1, 0, -1):
 		var c := p + Vector2(0, 5.0 * i)
@@ -414,6 +455,9 @@ static func _pips_badge(ci: CanvasItem, p: Vector2, hp: int) -> void:
 
 ## A roulette disc: red and black sectors with its green gap facing `spin`.
 static func _disc(ci: CanvasItem, p: Vector2, gold: bool, spin: float, r := 19.0) -> void:
+	# The render's green zero faces +x, so it turns by the disc's spin.
+	if Art.draw(ci, &"disc_gold" if gold else &"disc_red", p, Vector2(46, 46) * (r / 19.0), spin):
+		return
 	var n := 12
 	for i in n:
 		# Sector 0, the green zero, is centered on `spin`: where the gap faces.
@@ -429,6 +473,15 @@ static func _disc(ci: CanvasItem, p: Vector2, gold: bool, spin: float, r := 19.0
 
 ## A one-armed bandit: a little cabinet with three reels.
 static func _bandit(ci: CanvasItem, p: Vector2, gold: bool, reels: PackedInt32Array) -> void:
+	if Art.draw(ci, &"bandit_gold" if gold else &"bandit_red", p, Vector2(46, 50)):
+		# Its last pull in the reel window: one reel symbol per cell.
+		for i in 3:
+			var c := p + Vector2(-7.6 + i * 7.6, -3.0)
+			ci.draw_rect(Rect2(c - Vector2(3.4, 4.2), Vector2(6.8, 8.4)), Color(0.95, 0.93, 0.88, 0.92))
+			var sym: int = reels[i] % SYMBOL_ART.size()
+			if not Art.draw(ci, SYMBOL_ART[sym], c, Vector2(9, 9)):
+				ci.draw_circle(c, 2.6, [Look.RED, Look.GOLD, Look.CYAN, Look.GREEN][sym % 4])
+		return
 	Look.rounded(ci, Rect2(p - Vector2(18, 20), Vector2(36, 40)), 6, Color(0.32, 0.1, 0.42))
 	Look.rounded(ci, Rect2(p - Vector2(18, 20), Vector2(36, 40)), 6, Look.GOLD if gold else Look.PINK, false, 2.0)
 	var cols := [Look.RED, Look.GOLD, Look.CYAN, Look.GREEN]

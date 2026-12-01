@@ -1661,6 +1661,148 @@ def _text(name: str, body: str, col: bpy.types.Collection, mat: bpy.types.Materi
     return obj
 
 
+# Pip spots on a die face, in units of the pip spacing (x right, y up).
+PIP_SPOTS = {
+    1: [(0, 0)], 2: [(-1, 1), (1, -1)], 3: [(-1, 1), (0, 0), (1, -1)],
+    4: [(-1, 1), (1, 1), (-1, -1), (1, -1)],
+    5: [(-1, 1), (1, 1), (0, 0), (-1, -1), (1, -1)],
+    6: [(-1, 1), (1, 1), (-1, 0), (1, 0), (-1, -1), (1, -1)],
+}
+
+
+def render_new_pieces() -> None:
+    """The lower floors' House pieces (Sim.Kind STACK, DEALT, LOADED, DISC, BANDIT)."""
+    gold = (0.96, 0.72, 0.18)
+
+    # Chip stack layers: an edge-on chip slab per colour, drawn under the top chip
+    # (which keeps its eyes and feet) once per layer the stack has left.
+    for tag, rgb, metal in [("red", (0.78, 0.08, 0.16), 0.0), ("blue", (0.08, 0.36, 0.88), 0.0),
+                            ("green", (0.06, 0.56, 0.28), 0.0), ("gold", (0.94, 0.68, 0.14), 0.85)]:
+        col = reset_prop_stage(0.48, 96, 48, shadow_plane=True, shadow_z=-0.2)
+        root = bpy.data.objects.new("LayerRoot", None)
+        link_to(root, col)
+        root.rotation_euler = (math.radians(72.0), 0.0, 0.0)
+        bpy.ops.mesh.primitive_cylinder_add(vertices=48, radius=0.162, depth=0.056, location=(0, 0, 0))
+        disc = _part(bpy.context.active_object, col,
+                     make_pbr(f"LayerMat_{tag}", rgb, metallic=metal, roughness=0.32, coat=0.4), root)
+        b = disc.modifiers.new("Bevel", "BEVEL")
+        b.width = 0.012
+        b.segments = 3
+        cream = make_pbr("ChipCream", (0.92, 0.88, 0.82), roughness=0.28, coat=0.4)
+        for i in range(8):
+            ang = i * math.tau / 8.0
+            stripe = add_rounded_rect_mesh(f"LStripe_{i}", 0.034, 0.044, 0.006, 0.060, bevel=0.004, segs=3)
+            stripe.location = (math.cos(ang) * 0.136, math.sin(ang) * 0.136, 0.002)
+            stripe.rotation_euler = (0.0, 0.0, ang - math.pi * 0.5)
+            _part(stripe, col, cream, root, smooth=False)
+        render_to(f"stack_layer_{tag}.png")
+
+    # Loaded dice: translucent red casino dice with a gold weight inside, one
+    # render per face (the pips are its hits left).
+    for tag, rgb in [("red", (0.82, 0.04, 0.10)), ("gold", (0.98, 0.62, 0.08))]:
+        body = make_acrylic_mat(f"LoadedBody_{tag}", rgb, center_opacity=0.78, body_emit=0.55, edge_emit=1.6)
+        pip_mat = make_pbr("LoadedPip", (0.98, 0.96, 0.92), roughness=0.2, coat=0.6,
+                           emission=(1.0, 1.0, 1.0), emit_str=0.6)
+        weight = make_pbr("LoadedWeight", gold, metallic=1.0, roughness=0.14, emission=gold, emit_str=0.6)
+        for n in range(1, 7):
+            col = reset_prop_stage(0.48, 96, 96, shadow_plane=True, shadow_z=-0.16)
+            root = bpy.data.objects.new("LoadedRoot", None)
+            link_to(root, col)
+            root.rotation_euler = (math.radians(10.0), 0.0, 0.0)
+            die = add_rounded_rect_mesh(f"Loaded_{tag}_{n}", 0.30, 0.29, 0.045, 0.26, bevel=0.026, segs=6)
+            _part(die, col, body, root, smooth=False)
+            bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=14, radius=0.05, location=(0.04, -0.05, -0.04))
+            _part(bpy.context.active_object, col, weight, root)
+            for sx, sy in PIP_SPOTS[n]:
+                bpy.ops.mesh.primitive_uv_sphere_add(segments=20, ring_count=12, radius=0.026,
+                                                     location=(sx * 0.078, sy * 0.076, 0.136))
+                pip = _part(bpy.context.active_object, col, pip_mat, root)
+                pip.scale = (1.0, 1.0, 0.35)
+            render_to(f"die_loaded_{tag}_{n}.png")
+
+    # Roulette disc, seen from above, the green zero facing +x (angle 0), so the
+    # view rotates it by the disc's spin.
+    for tag, rim_rgb in [("red", (0.9, 0.78, 0.48)), ("gold", gold)]:
+        col = reset_prop_stage(0.48, 96, 96, shadow_plane=True, shadow_z=-0.08)
+        n = 12
+        r = 0.19
+        red = make_pbr("DiscRed", (0.78, 0.06, 0.12), roughness=0.3, coat=0.6)
+        black = make_pbr("DiscBlack", (0.03, 0.025, 0.05), roughness=0.3, coat=0.6)
+        green = make_pbr("DiscGreen", (0.05, 0.72, 0.30), roughness=0.25, coat=0.6,
+                         emission=(0.1, 1.0, 0.4), emit_str=0.9)
+        for i in range(n):
+            a0 = -math.tau / n / 2.0 + math.tau * i / n
+            pts = [(0.0, 0.0)] + [(math.cos(a0 + math.tau / n * k / 4.0) * r, math.sin(a0 + math.tau / n * k / 4.0) * r)
+                                  for k in range(5)]
+            w = extrude_2d_poly(f"Sector_{i}", pts, -0.02, 0.0 if i else 0.012, bevel=0.0)
+            _part(w, col, green if i == 0 else (red if i % 2 else black), None, smooth=False)
+        rim_mat = make_pbr(f"DiscRim_{tag}", rim_rgb, metallic=0.95, roughness=0.16, coat=0.4)
+        bpy.ops.mesh.primitive_torus_add(major_segments=64, minor_segments=12, major_radius=r, minor_radius=0.016,
+                                         location=(0, 0, 0.0))
+        _part(bpy.context.active_object, col, rim_mat, None)
+        bpy.ops.mesh.primitive_cone_add(vertices=32, radius1=0.055, radius2=0.012, depth=0.05, location=(0, 0, 0.02))
+        _part(bpy.context.active_object, col, rim_mat, None)
+        for i in range(4):
+            a = math.tau * i / 4.0 + math.pi / 4.0
+            _pillar(f"Spoke_{i}", col, (0, 0, 0.03), (math.cos(a) * 0.09, math.sin(a) * 0.09, 0.012), 0.008, rim_mat)
+        render_to(f"disc_{tag}.png")
+
+    # Bandit: a little slot cabinet with a dark reel window (the view draws the
+    # reels in it), a lamp on top and a lever on its right.
+    for tag, body_rgb, trim_rgb in [("red", (0.34, 0.10, 0.46), (0.95, 0.72, 0.22)),
+                                    ("gold", (0.86, 0.62, 0.14), (1.0, 0.86, 0.4))]:
+        col = reset_prop_stage(0.48, 96, 104, shadow_plane=True, shadow_z=-0.16)
+        root = bpy.data.objects.new("BanditRoot", None)
+        link_to(root, col)
+        root.rotation_euler = (math.radians(10.0), 0.0, 0.0)
+        cab = add_rounded_rect_mesh(f"Cab_{tag}", 0.32, 0.38, 0.05, 0.18, bevel=0.02, segs=6)
+        _part(cab, col, make_pbr(f"CabMat_{tag}", body_rgb, metallic=0.5 if tag == "gold" else 0.2,
+                                 roughness=0.26, coat=0.6), root, smooth=False)
+        trim = make_pbr(f"CabTrim_{tag}", trim_rgb, metallic=0.95, roughness=0.18)
+        win_frame = add_rounded_rect_mesh("WinFrame", 0.27, 0.13, 0.02, 0.03, bevel=0.008, segs=4)
+        win_frame.location = (0.0, 0.03, 0.09)
+        _part(win_frame, col, trim, root, smooth=False)
+        win = add_rounded_rect_mesh("Win", 0.24, 0.10, 0.015, 0.03, bevel=0.004, segs=4)
+        win.location = (0.0, 0.03, 0.098)
+        _part(win, col, make_pbr("CabWin", (0.02, 0.015, 0.03), roughness=0.5), root, smooth=False)
+        tray = add_rounded_rect_mesh("Tray", 0.22, 0.05, 0.015, 0.06, bevel=0.008, segs=4)
+        tray.location = (0.0, -0.14, 0.09)
+        _part(tray, col, trim, root, smooth=False)
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=12, radius=0.045, location=(0.0, 0.2, 0.03))
+        lamp = _part(bpy.context.active_object, col,
+                     make_pbr("CabLamp", (1.0, 0.2, 0.55), roughness=0.15, emission=(1.0, 0.25, 0.6), emit_str=2.6), root)
+        lamp.scale = (1.0, 0.7, 1.0)
+        _pillar("Lever", col, (0.17, 0.0, 0.04), (0.215, 0.15, 0.06), 0.012,
+                make_pbr("LeverRod", (0.8, 0.83, 0.9), metallic=0.95, roughness=0.18), root)
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=20, ring_count=12, radius=0.03, location=(0.215, 0.16, 0.06))
+        _part(bpy.context.active_object, col, make_pbr("LeverKnob", (0.9, 0.06, 0.12), roughness=0.15, coat=0.7), root)
+        render_to(f"bandit_{tag}.png")
+
+    # The back of a dealt card: pink with a gold lattice, the size of card_red.
+    col = reset_prop_stage(0.48, 96, 120, shadow_plane=True, shadow_z=-0.09)
+    root = bpy.data.objects.new("BackRoot", None)
+    link_to(root, col)
+    root.rotation_euler = (math.radians(8.0), 0.0, 0.0)
+    card = add_rounded_rect_mesh("CardBack", 0.28, 0.373, 0.028, 0.032, bevel=0.008, segs=6)
+    _part(card, col, make_pbr("CardBackMat", (0.72, 0.08, 0.36), roughness=0.3, coat=0.5,
+                              emission=(1.0, 0.2, 0.55), emit_str=0.25), root, smooth=False)
+    lattice = make_pbr("CardLattice", gold, metallic=0.9, roughness=0.2, emission=gold, emit_str=0.5)
+    # Diagonals y = c + m x, clipped to the face inside the border.
+    hx, hy = 0.108, 0.16
+    for i in range(-5, 6):
+        c = i * 0.06
+        for m in (-1.0, 1.0):
+            lo = max(-hx, min((-hy - c) / m, (hy - c) / m))
+            hi = min(hx, max((-hy - c) / m, (hy - c) / m))
+            if hi - lo < 0.02:
+                continue
+            _pillar(f"Lat_{i}_{m}", col, (lo, c + m * lo, 0.018), (hi, c + m * hi, 0.018), 0.004, lattice, root)
+    border = add_rounded_rect_mesh("BackBorder", 0.25, 0.343, 0.02, 0.004, bevel=0.0, segs=6)
+    border.location = (0.0, 0.0, 0.02)
+    _part(border, col, make_glass_sheen_mat("BackSheen", (1.0, 0.9, 0.8), alpha=0.2), root, smooth=False)
+    render_to("card_back.png")
+
+
 def render_club_fixtures() -> None:
     """The players' club fixtures (Club.FIXTURE_TIERS): 128x128 icons like the rest."""
     gold = (0.98, 0.74, 0.18)
@@ -1869,6 +2011,7 @@ def main() -> None:
         "ship": [render_ship_and_saucer],
         "fixtures": [render_fixture_icons],
         "club": [render_club_fixtures, render_launchers],
+        "pieces": [render_new_pieces],
     }
     for name, fns in sections.items():
         if not only or name in only:
