@@ -1803,6 +1803,143 @@ def render_new_pieces() -> None:
     render_to("card_back.png")
 
 
+def _eyes(col: bpy.types.Collection, root: bpy.types.Object, at: list[tuple[float, float, float]],
+          r: float, glow: tuple[float, float, float] | None = None) -> None:
+    """A pair of glossy eyes (white, dark pupil looking down a little)."""
+    white = make_pbr("BossEyeW", (1.0, 1.0, 1.0), roughness=0.14, coat=0.6,
+                     emission=glow or (1.0, 1.0, 1.0), emit_str=0.5 if glow is None else 2.0)
+    ink = make_pbr("BossInk", (0.04, 0.03, 0.10), roughness=0.18, coat=0.6)
+    for x, y, z in at:
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=16, radius=r, location=(x, y, z))
+        e = _part(bpy.context.active_object, col, white, root)
+        e.scale = (1.0, 1.0, 0.45)
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=20, ring_count=12, radius=r * 0.55,
+                                             location=(x, y - r * 0.3, z + r * 0.3))
+        pu = _part(bpy.context.active_object, col, ink, root)
+        pu.scale = (1.0, 1.0, 0.5)
+
+
+def render_bosses() -> None:
+    """The five floor bosses (Bosses.Id). The Doorman is built in the view from the
+    chip stack layers under this top hat; the rest are one render each, with their
+    moving parts (pips, reel symbols) drawn by the view."""
+    gold = (0.96, 0.72, 0.18)
+    gold_mat = make_pbr("BossGold", gold, metallic=0.96, roughness=0.16, coat=0.4)
+    ink = make_pbr("BossBlack", (0.03, 0.025, 0.05), roughness=0.35, coat=0.5)
+
+    # The Doorman's top hat, red band and gold buckle.
+    col = reset_prop_stage(0.48, 96, 72, shadow_plane=True, shadow_z=-0.2)
+    root = bpy.data.objects.new("HatRoot", None)
+    link_to(root, col)
+    root.rotation_euler = (math.radians(70.0), 0.0, 0.0)
+    bpy.ops.mesh.primitive_cylinder_add(vertices=48, radius=0.20, depth=0.025, location=(0, 0, -0.08))
+    _part(bpy.context.active_object, col, ink, root)
+    bpy.ops.mesh.primitive_cylinder_add(vertices=48, radius=0.12, depth=0.20, location=(0, 0, 0.03))
+    crown = _part(bpy.context.active_object, col, ink, root)
+    crown.modifiers.new("Bevel", "BEVEL").width = 0.01
+    bpy.ops.mesh.primitive_cylinder_add(vertices=48, radius=0.123, depth=0.045, location=(0, 0, -0.04))
+    _part(bpy.context.active_object, col, make_pbr("HatBand", (0.8, 0.06, 0.12), roughness=0.3, coat=0.5), root)
+    buckle = add_rounded_rect_mesh("Buckle", 0.05, 0.05, 0.008, 0.02, bevel=0.004, segs=3)
+    buckle.location = (0.0, -0.125, -0.04)
+    buckle.rotation_euler = (math.radians(90.0), 0.0, 0.0)
+    _part(buckle, col, gold_mat, root, smooth=False)
+    render_to("boss_hat.png")
+
+    # The Dealer: a green felt card shoe with a card in its mouth and two eyes.
+    col = reset_prop_stage(0.96, 192, 128, shadow_plane=True, shadow_z=-0.2)
+    root = bpy.data.objects.new("ShoeRoot", None)
+    link_to(root, col)
+    root.rotation_euler = (math.radians(14.0), 0.0, 0.0)
+    body = extrude_2d_poly("Shoe", [(-0.42, -0.22), (0.42, -0.22), (0.42, 0.16), (0.30, 0.24), (-0.42, 0.24)],
+                           -0.12, 0.12, bevel=0.03)
+    _part(body, col, make_pbr("ShoeFelt", (0.04, 0.34, 0.18), roughness=0.55, coat=0.3), root, smooth=False)
+    for y in (-0.22, 0.24):
+        _pillar(f"ShoeTrim{y}", col, (-0.43, y, 0.12), (0.40, y, 0.12), 0.016, gold_mat, root)
+    mouth = add_rounded_rect_mesh("ShoeMouth", 0.40, 0.08, 0.02, 0.03, bevel=0.006, segs=4)
+    mouth.location = (0.05, -0.14, 0.12)
+    _part(mouth, col, ink, root, smooth=False)
+    card = add_rounded_rect_mesh("ShoeCard", 0.20, 0.26, 0.02, 0.012, bevel=0.004, segs=4)
+    card.location = (0.10, -0.24, 0.16)
+    card.rotation_euler = (math.radians(-30.0), 0.0, math.radians(-8.0))
+    _part(card, col, make_pbr("ShoeCardBack", (0.72, 0.08, 0.36), roughness=0.3, coat=0.5,
+                              emission=(1.0, 0.2, 0.55), emit_str=0.3), root, smooth=False)
+    _eyes(col, root, [(-0.12, 0.06, 0.13), (0.10, 0.06, 0.13)], 0.05)
+    render_to("boss_shoe.png")
+
+    # The Pit Boss: a giant ivory die per face; the view rings an open face green.
+    for n in range(1, 7):
+        col = reset_prop_stage(0.48, 128, 128, shadow_plane=True, shadow_z=-0.16)
+        root = bpy.data.objects.new("PitRoot", None)
+        link_to(root, col)
+        root.rotation_euler = (math.radians(10.0), 0.0, 0.0)
+        die = add_rounded_rect_mesh(f"PitDie_{n}", 0.34, 0.33, 0.05, 0.28, bevel=0.03, segs=6)
+        _part(die, col, make_pbr("PitIvory", (0.84, 0.78, 0.64), roughness=0.28, coat=0.55), root, smooth=False)
+        for sx, sy in PIP_SPOTS[n]:
+            bpy.ops.mesh.primitive_uv_sphere_add(segments=20, ring_count=12, radius=0.03,
+                                                 location=(sx * 0.09, sy * 0.088, 0.146))
+            pip = _part(bpy.context.active_object, col, make_pbr("PitPip", (0.62, 0.04, 0.10), roughness=0.2, coat=0.6), root)
+            pip.scale = (1.0, 1.0, 0.35)
+        render_to(f"boss_die_{n}.png")
+
+    # The Wheel: a roulette wheel from above, its green zero facing +x.
+    col = reset_prop_stage(0.96, 192, 192, shadow_plane=True, shadow_z=-0.1)
+    n = 24
+    r = 0.40
+    red = make_pbr("WheelRed", (0.78, 0.06, 0.12), roughness=0.3, coat=0.6)
+    black = make_pbr("WheelBlack", (0.03, 0.025, 0.05), roughness=0.3, coat=0.6)
+    green = make_pbr("WheelGreen", (0.05, 0.72, 0.30), roughness=0.25, coat=0.6, emission=(0.1, 1.0, 0.4), emit_str=1.2)
+    for i in range(n):
+        a0 = -math.tau / n / 2.0 + math.tau * i / n
+        pts = [(math.cos(a0 + math.tau / n * k / 3.0) * r * 0.55, math.sin(a0 + math.tau / n * k / 3.0) * r * 0.55)
+               for k in range(4)]
+        pts += [(math.cos(a0 + math.tau / n * k / 3.0) * r, math.sin(a0 + math.tau / n * k / 3.0) * r)
+                for k in range(3, -1, -1)]
+        w = extrude_2d_poly(f"WSector_{i}", pts, -0.03, 0.0 if i else 0.014, bevel=0.0)
+        _part(w, col, green if i == 0 else (red if i % 2 else black), None, smooth=False)
+        a = a0
+        _pillar(f"Fret_{i}", col, (math.cos(a) * r * 0.55, math.sin(a) * r * 0.55, 0.006),
+                (math.cos(a) * r, math.sin(a) * r, 0.006), 0.006, gold_mat)
+    bpy.ops.mesh.primitive_torus_add(major_segments=96, minor_segments=14, major_radius=r + 0.02, minor_radius=0.03)
+    _part(bpy.context.active_object, col, make_pbr("WheelWood", (0.32, 0.14, 0.05), roughness=0.35, coat=0.7), None)
+    bpy.ops.mesh.primitive_cylinder_add(vertices=64, radius=r * 0.55, depth=0.04, location=(0, 0, -0.005))
+    _part(bpy.context.active_object, col, make_pbr("WheelBowl", (0.20, 0.09, 0.04), roughness=0.3, coat=0.7), None)
+    bpy.ops.mesh.primitive_cone_add(vertices=48, radius1=0.10, radius2=0.03, depth=0.10, location=(0, 0, 0.04))
+    _part(bpy.context.active_object, col, gold_mat, None)
+    for i in range(4):
+        a = math.tau * i / 4.0 + math.pi / 4.0
+        _pillar(f"WSpoke_{i}", col, (0, 0, 0.08), (math.cos(a) * 0.17, math.sin(a) * 0.17, 0.03), 0.014, gold_mat)
+    render_to("boss_wheel.png")
+
+    # The House: the big slot cabinet. Its three reel windows are dark; the view
+    # lights them and draws the reels.
+    col = reset_prop_stage(1.28, 256, 144, shadow_plane=True, shadow_z=-0.2)
+    root = bpy.data.objects.new("HouseRoot", None)
+    link_to(root, col)
+    root.rotation_euler = (math.radians(8.0), 0.0, 0.0)
+    cab = add_rounded_rect_mesh("HouseCab", 1.16, 0.62, 0.10, 0.24, bevel=0.03, segs=8)
+    _part(cab, col, make_pbr("HouseBody", (0.30, 0.07, 0.40), metallic=0.3, roughness=0.24, coat=0.7), root, smooth=False)
+    for i, x in enumerate((-0.30, 0.0, 0.30)):
+        fr = add_rounded_rect_mesh(f"HouseFrame{i}", 0.28, 0.34, 0.03, 0.03, bevel=0.008, segs=4)
+        fr.location = (x, 0.0, 0.12)
+        _part(fr, col, gold_mat, root, smooth=False)
+        wi = add_rounded_rect_mesh(f"HouseWin{i}", 0.24, 0.30, 0.02, 0.03, bevel=0.004, segs=4)
+        wi.location = (x, 0.0, 0.13)
+        _part(wi, col, make_pbr("HouseWinMat", (0.02, 0.015, 0.03), roughness=0.5), root, smooth=False)
+    lamp = make_pbr("HouseLamp", (1.0, 0.2, 0.55), roughness=0.15, emission=(1.0, 0.25, 0.6), emit_str=2.4)
+    for i in range(9):
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=10, radius=0.025,
+                                             location=(-0.48 + i * 0.12, 0.26, 0.12))
+        _part(bpy.context.active_object, col, lamp if i % 2 == 0 else gold_mat, root)
+    tray = add_rounded_rect_mesh("HouseTray", 0.70, 0.06, 0.02, 0.06, bevel=0.008, segs=4)
+    tray.location = (0.0, -0.25, 0.12)
+    _part(tray, col, gold_mat, root, smooth=False)
+    _pillar("HouseLever", col, (0.58, -0.02, 0.04), (0.64, 0.24, 0.08), 0.018,
+            make_pbr("HouseLeverRod", (0.8, 0.83, 0.9), metallic=0.95, roughness=0.18), root)
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=20, ring_count=12, radius=0.045, location=(0.64, 0.26, 0.08))
+    _part(bpy.context.active_object, col, make_pbr("HouseKnob", (0.9, 0.06, 0.12), roughness=0.15, coat=0.7), root)
+    render_to("boss_house.png")
+
+
 def render_club_fixtures() -> None:
     """The players' club fixtures (Club.FIXTURE_TIERS): 128x128 icons like the rest."""
     gold = (0.98, 0.74, 0.18)
@@ -2012,6 +2149,7 @@ def main() -> None:
         "fixtures": [render_fixture_icons],
         "club": [render_club_fixtures, render_launchers],
         "pieces": [render_new_pieces],
+        "bosses": [render_bosses],
     }
     for name, fns in sections.items():
         if not only or name in only:

@@ -332,13 +332,13 @@ static func pocket_front(ci: CanvasItem, pk: Dictionary, open_t: float, t: float
 
 
 ## A reel symbol at `p`; `squash` (0..1) flattens it vertically along the curved drum.
-static func symbol(ci: CanvasItem, p: Vector2, sym: int, squash: float, alpha := 1.0) -> void:
+static func symbol(ci: CanvasItem, p: Vector2, sym: int, squash: float, alpha := 1.0, size := 1.0) -> void:
 	var sq := maxf(squash, 0.01)
 	if sym >= 0 and sym < SYMBOL_ART.size() and Art.has(SYMBOL_ART[sym]):
 		var shade := lerpf(0.55, 1.0, clampf(squash, 0.0, 1.0))
-		Art.draw(ci, SYMBOL_ART[sym], p, Vector2(52, 52), 0.0, Vector2(1.0, sq), Color(shade, shade, shade, alpha))
+		Art.draw(ci, SYMBOL_ART[sym], p, Vector2(52, 52) * size, 0.0, Vector2(1.0, sq), Color(shade, shade, shade, alpha))
 		return
-	ci.draw_set_transform(p, 0.0, Vector2(1.0, sq))
+	ci.draw_set_transform(p, 0.0, Vector2(size, sq * size))
 	var a := alpha
 	match sym:
 		Reels.Sym.SEVEN:
@@ -493,14 +493,17 @@ static func _bandit(ci: CanvasItem, p: Vector2, gold: bool, reels: PackedInt32Ar
 	ci.draw_circle(p + Vector2(24, -15), 3.0, Look.RED)
 
 
-# --- placeholder bosses (Bosses) ----------------------------------------------
+# --- bosses (Bosses) ------------------------------------------------------------
 
-## A boss, drawn from simple shapes until the art pipeline renders it.
+## A boss from its 2.5D renders (tools/render-art.py, render_bosses), with simple
+## shapes standing in when they are missing. A hit flashes it bright.
 static func boss(ci: CanvasItem, s: Sim, t: float) -> void:
 	var b := s.boss
 	var c := s.boss_pos()
 	var half: Vector2 = Bosses.HALF[b.id]
 	var flash := clampf(1.0 - b.hit_t / 0.12, 0.0, 1.0)
+	if _boss_art(ci, s, b, c, flash, t):
+		return
 	match b.id:
 		Bosses.Id.DOORMAN:
 			# A tower of chips, one per two hit points left, in a top hat.
@@ -549,6 +552,69 @@ static func boss(ci: CanvasItem, s: Sim, t: float) -> void:
 		ci.draw_rect(Rect2(c - half, half * 2.0), Color(1, 1, 1, 0.35 * flash))
 
 
+static func _boss_art(ci: CanvasItem, s: Sim, b: Bosses.Boss, c: Vector2, flash: float, t: float) -> bool:
+	var keys := [&"boss_hat", &"boss_shoe", &"boss_die_1", &"boss_wheel", &"boss_house"]
+	if not Art.has(keys[b.id]):
+		return false
+	var half: Vector2 = Bosses.HALF[b.id]
+	var tint := Color(1.0 + 0.9 * flash, 1.0 + 0.7 * flash, 1.0 + 0.7 * flash)
+	var squash := Vector2(1.0 + flash * 0.08, 1.0 - flash * 0.06)
+	match b.id:
+		Bosses.Id.DOORMAN:
+			# A tower of chips, a layer for every two hit points left, the top
+			# chip in a top hat; it sways as it paces.
+			var layers := clampi(ceili(b.hp / 2.0), 1, 7)
+			var sway := sin(t * 3.0) * 0.04
+			var bottom := c.y + half.y - 8.0
+			for i in layers:
+				var lp := Vector2(c.x + sin(t * 3.0) * i * 0.8, bottom - i * 12.0)
+				Art.draw(ci, STACK_ART[i % STACK_ART.size()], lp, Vector2(84, 42), sway, squash, tint)
+			var top := Vector2(c.x + sin(t * 3.0) * layers * 0.8, bottom - layers * 12.0 - 14.0)
+			Art.draw(ci, CHIP_ART[layers % CHIP_ART.size()], top, Vector2(64, 64), sway, squash, tint)
+			var look := (Vector2(s.ship_x, Tune.SHIP_Y) - top).normalized() * 2.0
+			for side in [-1.0, 1.0]:
+				var e := top + Vector2(side * 6.5, -1.0)
+				Art.draw(ci, &"chip_eye_white", e, Vector2(14, 14))
+				ci.draw_circle(e + look, 2.5, Color(0.05, 0.03, 0.1))
+			Art.draw(ci, &"boss_hat", top + Vector2(0, -32), Vector2(66, 50), sway, Vector2.ONE, tint)
+		Bosses.Id.DEALER:
+			Art.draw(ci, &"boss_shoe", c, Vector2(150, 100), sin(t * 1.5) * 0.05, squash, tint)
+		Bosses.Id.PIT_BOSS:
+			var parts := s.boss_parts()
+			for i in parts.size():
+				# A face of three or less is open: ringed green and lit; higher
+				# faces are armoured in red.
+				var open := b.faces[i] <= Bosses.PIT_OPEN
+				var pc := parts[i] + Vector2(0, sin(t * 4.0 + i * PI) * 2.0)
+				var r := Rect2(pc - half - Vector2(5, 5), half * 2.0 + Vector2(10, 10))
+				Look.rounded(ci, r, 16, Color(Look.GREEN if open else Look.RED, 0.28 if open else 0.12))
+				Art.draw(ci, StringName("boss_die_%d" % clampi(b.faces[i], 1, 6)), pc, Vector2(92, 92), 0.0, squash, tint)
+				Look.rounded(ci, r, 16, Color(Look.GREEN, 0.9) if open else Color(Look.RED, 0.55), false, 4.0 if open else 2.0)
+		Bosses.Id.WHEEL:
+			Art.draw(ci, &"boss_wheel", c, Vector2(144, 144), b.spin, squash, tint)
+		Bosses.Id.HOUSE:
+			Art.draw(ci, &"boss_house", c, Vector2(204, 115), 0.0, squash, tint)
+			for i in 3:
+				var cc := c + Vector2(-47.5 + i * 47.5, -3.0)
+				var win := Rect2(cc - Vector2(18, 22), Vector2(36, 44))
+				if b.lit:
+					# Lit: the window can be hurt; the reels show where they stopped.
+					ci.draw_rect(win, Color(Look.GOLD, 0.30 + 0.2 * sin(t * 10.0)))
+					ci.draw_rect(win.grow(-3.0), Color(0.97, 0.95, 0.9))
+					symbol(ci, cc, b.faces[i] % SYMBOL_ART.size(), 1.0, 1.0, 0.62)
+				else:
+					# Spinning: symbols blur past behind dark glass.
+					ci.draw_rect(win.grow(-3.0), Color(0.82, 0.8, 0.76))
+					var roll := t * 14.0 + i * 1.7
+					for k in [-1, 0, 1]:
+						var f := roll - floorf(roll)
+						var sy: float = cc.y + (k + f) * 22.0
+						if absf(sy - cc.y) < 20.0:
+							symbol(ci, Vector2(cc.x, sy), posmod(int(roll) - k, Bosses.HOUSE_SYMBOLS), 0.6, 0.55, 0.62)
+					ci.draw_rect(win.grow(-3.0), Color(0.05, 0.02, 0.08, 0.35))
+	return true
+
+
 static func _big_pips(ci: CanvasItem, c: Vector2, n: int, d: float) -> void:
 	var spots := {
 		1: [Vector2.ZERO], 2: [Vector2(-1, -1), Vector2(1, 1)], 3: [Vector2(-1, -1), Vector2.ZERO, Vector2(1, 1)],
@@ -565,6 +631,12 @@ static func boss_bar(ci: CanvasItem, s: Sim) -> void:
 	var b := s.boss
 	var r := Rect2(Tune.LEFT + 60, 118, Tune.RIGHT - Tune.LEFT - 120, 10)
 	Look.text(ci, Vector2(Tune.W / 2.0, 112), Bosses.name_of(b.id).to_upper(), 16, Look.PINK, Look.sans_bold)
-	ci.draw_rect(r, Color(0.05, 0.03, 0.08, 0.9))
-	ci.draw_rect(Rect2(r.position, Vector2(r.size.x * float(b.hp) / b.max_hp, r.size.y)), Look.PINK)
-	ci.draw_rect(r, Color(Look.INK, 0.5), false, 1.5)
+	Look.rounded(ci, r.grow(3.0), 6, Color(0.05, 0.03, 0.08, 0.92))
+	var hurt := clampf(1.0 - b.hit_t / 0.25, 0.0, 1.0)
+	var fill := Rect2(r.position, Vector2(r.size.x * float(b.hp) / b.max_hp, r.size.y))
+	ci.draw_rect(fill, Look.PINK.lerp(Color.WHITE, hurt * 0.7))
+	# A notch for every hit point, so each hit reads as one step.
+	for i in range(1, b.max_hp):
+		var x := r.position.x + r.size.x * float(i) / b.max_hp
+		ci.draw_line(Vector2(x, r.position.y), Vector2(x, r.end.y), Color(0.05, 0.03, 0.08, 0.7), 1.0)
+	Look.rounded(ci, r.grow(3.0), 6, Color(Look.BRASS, 0.85), false, 1.5)

@@ -34,6 +34,8 @@ const NAMES := [
 	&"die_loaded_gold_1", &"die_loaded_gold_2", &"die_loaded_gold_3",
 	&"die_loaded_gold_4", &"die_loaded_gold_5", &"die_loaded_gold_6",
 	&"disc_red", &"disc_gold", &"bandit_red", &"bandit_gold", &"card_back",
+	&"boss_hat", &"boss_shoe", &"boss_wheel", &"boss_house",
+	&"boss_die_1", &"boss_die_2", &"boss_die_3", &"boss_die_4", &"boss_die_5", &"boss_die_6",
 ]
 
 
