@@ -112,7 +112,7 @@ in the browser.
 It also feeds the studio funnel (`docs/funnel.md` in twinspear-internal), which counts
 per UTC day and source how many page loads reach each step. `POST /api/arrive` is sent
 once at boot with the referrer's host and the UTM tags; the Worker stores only their
-bucket (`web/src/source.ts`) and answers it. `POST /api/step` then counts `play` (a run
+bucket (`web/src/source.ts`), or an unrecognized site's host name, and answers it. `POST /api/step` then counts `play` (a run
 started), `goal` (the first wave cleared) and `tap` (a "More from Twinspear" link),
 each at most once per page load. Every row the Worker writes carries `owner`, 1 when
 the request came from an address that has opened internal.twinspear.com (`web/src/owner.ts`,

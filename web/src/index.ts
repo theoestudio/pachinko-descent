@@ -133,8 +133,8 @@ async function promo(request: Request, env: Env): Promise<Response> {
 
 /**
  * The funnel's first step (docs/funnel.md in twinspear-internal): the game booted here. The
- * page sends the referrer's host and the UTM tags; only their bucket is stored, and the bucket
- * goes back so the page can name it on each later step.
+ * page sends the referrer's host and the UTM tags; only their bucket is stored (with the site's
+ * host name when no bucket knows it), and it goes back so the page can name it on each later step.
  */
 async function arrive(request: Request, env: Env): Promise<Response> {
   const got = await accept(request, env);

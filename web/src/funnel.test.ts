@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { bucket, clean, parseArrival, parseStep, sourceOf } from './source.ts';
+import { bucket, clean, parseArrival, parseStep, siteHost, sourceOf } from './source.ts';
 import { checkOwner, isOwner, ownerKey } from './owner.ts';
 
 const SELF = 'kepler452b.twinspear.com';
@@ -18,10 +18,34 @@ test('referrer buckets', () => {
     ['twinspear.com', 'twinspear'], ['coterie.twinspear.com', 'coterie'], ['internal.twinspear.com', 'twinspear'],
     ['det-33.com', 'det33site'], ['d20.plainsofsedia.com', 'plos'], ['nate.itch.io', 'itch'], ['html-classic.itch.zone', 'itch'],
     ['old.reddit.com', 'reddit'], ['store.steampowered.com', 'steam'], ['news.ycombinator.com', 'hn'],
+    ['roguebasin.com', 'roguebasin'], ['www.roguebasin.com', 'roguebasin'],
     ['discord.com', 'discord'], ['youtu.be', 'youtube'], ['t.co', 'social'], ['bsky.app', 'social'],
     ['www.google.co.uk', 'search'], ['duckduckgo.com', 'search'], ['example.org', 'other'], ['notreddit.com', 'other'],
   ];
   for (const [host, want] of cases) assert.equal(bucket(host, SELF), want, host);
+});
+
+test('an unknown site keeps its host name, and a step carries it back', () => {
+  const got = sourceOf(arrival('www.Some-Forum.example.org'), SELF);
+  assert.deepEqual(got, { src: 'other', med: 'ref', cmp: 'some-forum.example.org' });
+  assert.deepEqual(parseStep({ step: 'play', ...got }), { step: 'play', ...got });
+  // A known bucket, a direct visit and a tagged link store no host.
+  assert.deepEqual(sourceOf(arrival('roguebasin.com'), SELF), { src: 'roguebasin', med: '', cmp: '' });
+  assert.deepEqual(sourceOf(arrival(''), SELF), { src: 'direct', med: '', cmp: '' });
+  assert.deepEqual(sourceOf(arrival('example.org', 'x'), SELF), { src: 'x', med: '', cmp: '' });
+});
+
+test('only public host names are stored', () => {
+  for (const h of ['', 'localhost', 'nas.local', 'wiki.corp', '192.168.1.5', '[::1]', 'example.org:8080', 'example.org/page', 'a b.com', '<b>.com']) {
+    assert.equal(siteHost(h), '', h);
+    if (h) assert.deepEqual(sourceOf(arrival(h), SELF), { src: 'other', med: '', cmp: '' }, h);
+  }
+  const long = siteHost(`${'a'.repeat(50)}.${'b'.repeat(30)}.example.org`);
+  assert.equal(long, `${'b'.repeat(30)}.example.org`);
+  for (const cmp of ['', 'nas.local', 'Example.org', 'example.org/page', 'x'.repeat(70)]) {
+    assert.equal(parseStep({ step: 'play', src: 'other', med: 'ref', cmp }), null, cmp);
+  }
+  assert.equal(parseStep({ step: 'play', src: 'blog', med: 'site', cmp: 'example.org' }), null);
 });
 
 test('arrival and step bodies are exact', () => {
