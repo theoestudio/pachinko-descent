@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Encodes the music tracks for the site and lists them for the game.
 
-    python3 tools/encode-music.py ~/Rime/pachinko/music
+    python3 tools/encode-music.py ~/Rime/games/pachinko-descent/music
 
 The sources are Suno WAVs kept outside the repo (see SOURCES.md next to them). Each
 one is trimmed of leading and trailing silence, brought to TARGET_LUFS so every track

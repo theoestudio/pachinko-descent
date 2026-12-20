@@ -14,7 +14,7 @@ ranked best first (prompt rank, then caption rank), for the round file's
 `exclude` list and for picking the takes worth Nate's time.
 
     python3 tools/sfx-screen.py tools/sfx-manifests/sweep-2.json --clap <clap>.json \\
-        --staging ~/Rime/pachinko/sfx/raw --out <screen>.json
+        --staging ~/Rime/games/pachinko-descent/sfx/raw --out <screen>.json
 """
 import argparse, json, pathlib, subprocess
 import numpy as np

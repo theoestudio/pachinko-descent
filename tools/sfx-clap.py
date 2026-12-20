@@ -27,13 +27,13 @@ Runs in its own venv (torch is heavy), kept off the repo:
         --index-url https://download.pytorch.org/whl/cpu torch torchaudio
     uv pip install --python /scratch/clap/.venv/bin/python transformers numpy
     HF_HOME=/scratch/clap/hf lowprio /scratch/clap/.venv/bin/python tools/sfx-clap.py \\
-        tools/sfx-manifests/sweep-1.json --staging ~/Rime/pachinko/sfx/raw --out <file>.json
+        tools/sfx-manifests/sweep-1.json --staging ~/Rime/games/pachinko-descent/sfx/raw --out <file>.json
 
 A round's finished candidates (tools/sfx-finish.py) instead, with the round's
 captions laid over the sweep's:
 
     ... tools/sfx-clap.py tools/sfx-manifests/sweep-1.json tools/sfx-manifests/sweep-1b.json \
-        --candidates ~/Rime/pachinko/sfx/round-1b/candidates.json --out <file>.json
+        --candidates ~/Rime/games/pachinko-descent/sfx/round-1b/candidates.json --out <file>.json
 """
 import argparse, json, pathlib, subprocess
 import numpy as np

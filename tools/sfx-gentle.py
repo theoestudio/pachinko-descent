@@ -17,7 +17,7 @@ and a harshness score, the sum of how far each goes past the current clip
 (bright > +0.5 oct, air > +3 dB, spike > +3 dB, busy > 2x). Writes the candidates
 per key, gentlest first, with their numbers, for picking what Nate hears.
 
-    python3 tools/sfx-gentle.py ~/Rime/pachinko/sfx/round-1b/candidates.json --out <file>.json
+    python3 tools/sfx-gentle.py ~/Rime/games/pachinko-descent/sfx/round-1b/candidates.json --out <file>.json
 """
 import argparse, json, pathlib, subprocess, sys
 import numpy as np

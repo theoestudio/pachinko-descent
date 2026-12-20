@@ -41,7 +41,7 @@ export: import ## Web export into build/web
 sounds: ## Re-render synth effects that have no picked take (none today)
 	python3 tools/make-sounds.py
 
-MUSIC_SRC ?= $(HOME)/Rime/pachinko/music
+MUSIC_SRC ?= $(HOME)/Rime/games/pachinko-descent/music
 music: ## Re-encode web/music and data/music.json from the Suno WAVs in MUSIC_SRC
 	lowprio python3 tools/encode-music.py $(MUSIC_SRC)
 

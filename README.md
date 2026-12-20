@@ -75,7 +75,7 @@ templates installed, plus Node for `web/`.
 make test       # sim, board, reels, daily, telemetry and packed-audio checks, plus the Worker's tests
 make selfplay   # autopilot at three skill levels: busts and payout per cash-out wave
 make shots      # screenshots of every screen at phone size, on a virtual display
-make music      # re-encode web/music from the Suno WAVs (MUSIC_SRC, default ~/Rime/pachinko/music)
+make music      # re-encode web/music from the Suno WAVs (MUSIC_SRC, default ~/Rime/games/pachinko-descent/music)
 make art        # re-render the 2.5D miniatures in assets/art/ via Blender Cycles
 make dev        # export and serve through the Worker on localhost:8787
 make deploy     # tests, export, then wrangler deploy
@@ -90,7 +90,7 @@ Sound effects are ElevenLabs takes (`eleven_text_to_sound_v3`) picked by ear, ea
 finished and tone-matched to the synthesized clip it replaced. `tools/sfx-provenance/`
 records where each one came from (prompt, model, date, request id, finish settings), and
 `tools/sfx-manifests/` holds every sweep's prompts and picks. The raw takes live outside
-the repo in `~/Rime/pachinko/sfx`.
+the repo in `~/Rime/games/pachinko-descent/sfx`.
 
 Changing anything in `Tune`, `Board`, `Reels` or `Sim` changes every daily run from
 then on. Run `make selfplay` to see what it does to the cash-out curve.

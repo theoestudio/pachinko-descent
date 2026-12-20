@@ -1,6 +1,6 @@
 {
  "round_file": "tools/sfx-manifests/sweep-1-round.json",
- "candidates": "~/Rime/pachinko/sfx/all-1/shortlist.json",
+ "candidates": "~/Rime/games/pachinko-descent/sfx/all-1/shortlist.json",
  "effects": {
   "bust": "8",
   "cashout": "9",

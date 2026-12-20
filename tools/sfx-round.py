@@ -13,7 +13,7 @@ file.
 
     python3 tools/sfx-round.py tools/sfx-manifests/sweep-1b-round.json \\
         --manifest tools/sfx-manifests/sweep-1.json \\
-        --candidates ~/Rime/pachinko/sfx/round-1b/candidates.json \\
+        --candidates ~/Rime/games/pachinko-descent/sfx/round-1b/candidates.json \\
         [--hears <staged name -> labels json>] --out <dir>/round-1b.html
 """
 import argparse, base64, html, json, pathlib, subprocess
@@ -25,7 +25,7 @@ p.add_argument("--candidates", required=True)
 p.add_argument("--hears", help="JSON map of staged take name to what CLAP hears in it")
 p.add_argument("--title", default="Pachinko Descent Sound Round")
 p.add_argument("--no-now", action="store_true", help="leave out the row for the clip in the game now")
-p.add_argument("--staging", default="~/Rime/pachinko/sfx/raw", help="staged takes, whose render records hold the prompts")
+p.add_argument("--staging", default="~/Rime/games/pachinko-descent/sfx/raw", help="staged takes, whose render records hold the prompts")
 p.add_argument("--out", required=True)
 args = p.parse_args()
 

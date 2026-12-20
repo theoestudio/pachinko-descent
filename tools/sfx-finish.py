@@ -44,7 +44,7 @@ for tools/sfx-round.py. Files are 44.1 kHz mono 16-bit, like the rest of
 audio/.
 
     python3 tools/sfx-finish.py tools/sfx-manifests/sweep-1-round.json \\
-        --staging ~/Rime/pachinko/sfx/raw --out ~/Rime/pachinko/sfx/round-1
+        --staging ~/Rime/games/pachinko-descent/sfx/raw --out ~/Rime/games/pachinko-descent/sfx/round-1
 """
 import argparse, json, pathlib, subprocess, sys
 import numpy as np

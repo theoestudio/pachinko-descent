@@ -56,7 +56,7 @@ if args.only:
 
 out = pathlib.Path(args.out).expanduser()
 if pathlib.Path(__file__).resolve().parent.parent in out.resolve().parents:
-    raise SystemExit("--out must be a staging directory outside the repo (~/Rime/pachinko/sfx/raw)")
+    raise SystemExit("--out must be a staging directory outside the repo (~/Rime/games/pachinko-descent/sfx/raw)")
 out.mkdir(parents=True, exist_ok=True)
 
 key = os.environ.get("ELEVENLABS_API_KEY")

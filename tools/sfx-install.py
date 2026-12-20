@@ -6,7 +6,7 @@ A picks file names the round, its shortlist (the candidates.json-shaped file the
 review page was built from) and, per effect, the candidate Nate picked there:
 
     {"round_file": "tools/sfx-manifests/sweep-1b-round.json",
-     "candidates": "~/Rime/pachinko/sfx/round-1b/shortlist.json",
+     "candidates": "~/Rime/games/pachinko-descent/sfx/round-1b/shortlist.json",
      "effects": {"pop": "2", ...},
      "sets": [{"name": "marsh", "from": "bed_marsh", "ids": ["2", "4"], "ogg": true}]}
 
@@ -25,7 +25,7 @@ may also be a list of keys, one per id, to put beds of several sounds in one set
 Only short one-shots go into audio/. `"rate": 22050` resamples first.
 
     python3 tools/sfx-install.py tools/sfx-manifests/sweep-1b-picks.json \\
-        --staging ~/Rime/pachinko/sfx/raw
+        --staging ~/Rime/games/pachinko-descent/sfx/raw
 """
 import argparse, datetime, importlib.util, json, pathlib, shutil, subprocess, sys
 
