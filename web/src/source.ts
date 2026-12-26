@@ -28,7 +28,7 @@ export const ARRIVE_KEYS = ['ref', 'utm_source', 'utm_medium', 'utm_campaign'] a
 export const STEP_KEYS = ['step', 'src', 'med', 'cmp'] as const;
 export const STEPS: readonly StepName[] = ['play', 'goal', 'tap'];
 /** The web games' ids in nathanielinman.com/games/index.json, which are also their subdomains. */
-export const GAME_IDS = ['coterie', 'bulwark', 'pachinko', 'kepler452b', 'oddseed', 'jackpot', 'bnb', 'escapement', 'apocrypha'] as const;
+export const GAME_IDS = ['coterie', 'bulwark', 'pachinko', 'kepler452b', 'oddseed', 'jackpot', 'bnb', 'escapement', 'apocrypha', 'oakroot'] as const;
 
 const TAG = /^[a-z0-9-]{0,24}$/;
 /** `med` of an arrival from a site no bucket names; `cmp` is then that site's host. */
