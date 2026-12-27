@@ -37,4 +37,4 @@ if (( checks_only == 0 )) && [[ ! -t 0 ]]; then
 fi
 
 (( need_checks == 1 )) || exit 0
-LOWPRIO_ONCE=1 make --no-print-directory test
+LOWPRIO_ONCE=1 make --no-print-directory test </dev/null
