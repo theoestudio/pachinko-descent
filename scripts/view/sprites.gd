@@ -630,7 +630,9 @@ static func _big_pips(ci: CanvasItem, c: Vector2, n: int, d: float) -> void:
 static func boss_bar(ci: CanvasItem, s: Sim) -> void:
 	var b := s.boss
 	var r := Rect2(Tune.LEFT + 60, 150, Tune.RIGHT - Tune.LEFT - 120, 10)
-	Look.text(ci, Vector2(Tune.W / 2.0, 144), Bosses.name_of(b.id).to_upper(), 16, Look.PINK, Look.sans_bold)
+	var label := Bosses.name_of(b.id).to_upper()
+	ci.draw_string_outline(Look.sans_bold, Vector2(Tune.W / 2.0 - 200, 144), label, HORIZONTAL_ALIGNMENT_CENTER, 400, 16, 6, Color(0.02, 0.015, 0.05, 0.92))
+	Look.text(ci, Vector2(Tune.W / 2.0, 144), label, 16, Look.PINK, Look.sans_bold)
 	Look.rounded(ci, r.grow(3.0), 6, Color(0.05, 0.03, 0.08, 0.92))
 	var hurt := clampf(1.0 - b.hit_t / 0.25, 0.0, 1.0)
 	var fill := Rect2(r.position, Vector2(r.size.x * float(b.hp) / b.max_hp, r.size.y))

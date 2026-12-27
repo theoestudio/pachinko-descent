@@ -86,6 +86,7 @@ var _end_title: Label
 var _end_sub: Label
 var _end_stats: Label
 var _end_grid: HFlowContainer
+var _end_grid_count := 0
 var _end_scroll: ScrollContainer
 var _end_content: VBoxContainer
 var _end_share: Button
@@ -713,6 +714,7 @@ func show_end(title: String, color: Color, sub: String, stats: String, nets: Arr
 		sq.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_end_grid.add_child(sq)
 	_end_grid.visible = nets.size() > 0
+	_end_grid_count = nets.size()
 	_end_share.visible = share
 	_end_again.text = again_text
 	_end_board.visible = false
@@ -1032,8 +1034,16 @@ func _fit_end_scroll() -> void:
 		return
 	var size := get_viewport().get_visible_rect().size
 	var w := minf(size.x - 40.0, 640.0)
-	var content_h := _end_content.get_combined_minimum_size().y
-	_end_scroll.custom_minimum_size = Vector2(w - 60.0, minf(content_h, maxf(160.0, size.y - 460.0)))
+	var inner_w := w - 60.0
+	var grid_h := 0.0
+	if _end_grid_count > 0:
+		var cols := maxi(1, int((inner_w + 6.0) / 32.0))
+		var rows := ceili(float(_end_grid_count) / float(cols))
+		grid_h = rows * 26.0 + maxi(0, rows - 1) * 6.0
+	var content_h := grid_h + _end_stats.get_combined_minimum_size().y + 12.0
+	if _end_board.visible:
+		content_h += _end_board.get_combined_minimum_size().y + 12.0
+	_end_scroll.custom_minimum_size = Vector2(inner_w, minf(content_h, maxf(160.0, size.y - 460.0)))
 
 
 func _on_resized() -> void:
