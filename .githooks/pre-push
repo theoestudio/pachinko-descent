@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Tracked pre-push gate. Install with `make hooks` (sets core.hooksPath).
+set -euo pipefail
+
+checks_only=0
+if [[ ${1:-} == --checks ]]; then
+  checks_only=1
+else
+  cd "$(git rev-parse --show-toplevel)"
+fi
+
+zero=0000000000000000000000000000000000000000
+need_checks=1
+
+if (( checks_only == 0 )) && [[ ! -t 0 ]]; then
+  mapfile -t refs
+  if (( ${#refs[@]} > 0 )); then
+    code_changed=0
+    for line in "${refs[@]}"; do
+      [[ -n $line ]] || continue
+      read -r _local_ref local_sha _remote_ref remote_sha <<<"$line"
+      [[ $local_sha == "$zero" ]] && continue
+      if [[ $remote_sha == "$zero" ]]; then
+        files="$(git ls-tree -r --name-only "$local_sha")"
+      else
+        files="$(git diff --name-only "$remote_sha" "$local_sha")"
+      fi
+      if [[ -n $files ]] && grep -qvE '(\.md$|^docs/|^LICENSE$|^CLAUDE\.md$|^README\.md$)' <<<"$files"; then
+        code_changed=1
+      fi
+    done
+    if (( code_changed == 0 )); then
+      echo "pre-push: docs only, skipping checks" >&2
+      need_checks=0
+    fi
+  fi
+fi
+
+(( need_checks == 1 )) || exit 0
+LOWPRIO_ONCE=1 make --no-print-directory test

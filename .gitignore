@@ -15,3 +15,7 @@ web/public/
 .DS_Store
 *.swp
 *.swo
+
+# Python
+__pycache__/
+*.pyc

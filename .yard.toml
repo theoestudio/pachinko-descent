@@ -1,0 +1,12 @@
+# Switchyard (Lamproom/switchyard): `yard exec` and `lowprio` from this repo run
+# on a place (hoarfrost, then rime) in docker/yard.Dockerfile, and on this
+# desktop only when both are full or down. `make test` and `make selfplay` send
+# themselves there. Commands that need the desktop (shots/GL, exports, ~/Rime,
+# broker, a push or a deploy) must not go there: run them bare, or with
+# LOWPRIO_HERE=1 or `yard exec --here`.
+[remote]
+image = "docker/yard.Dockerfile"
+places = ["hoarfrost", "rime", "here"]
+# Godot's import cache stays on each place between runs, so only changed
+# assets are reimported.
+caches = [".godot"]
