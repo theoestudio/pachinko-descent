@@ -152,6 +152,18 @@ func _run() -> void:
 			main._cash_out()
 			await _wait(0.5)
 			await _shot("14-cashed-%d" % w)
+			if w == Tune.VAULT_WAVE:
+				var long_nets: Array[int] = []
+				for i in Tune.MAX_WAVE:
+					long_nets.append(45 if i % 3 == 0 else (12 if i % 2 == 0 else -8))
+				main.ui.show_end("CASHED OUT", Look.GOLD, "30 waves · 1,420 balls", "Arcade · peak 1,500 · 3 fevers · +85 comps", long_nets, false, false, "Play again")
+				main._on_board({mode = "arcade", daily = 0, total = 57, rank = 23.0, top = [
+					{payout = 2512.0, waves = 30.0}, {payout = 2130.0, waves = 28.0}, {payout = 1930.0, waves = 25.0},
+					{payout = 1788.0, waves = 22.0}, {payout = 1601.0, waves = 20.0}, {payout = 1560.0, waves = 20.0},
+					{payout = 1544.0, waves = 19.0}, {payout = 1530.0, waves = 18.0}, {payout = 1499.0, waves = 17.0},
+					{payout = 1487.0, waves = 16.0}]})
+				await _wait(0.3)
+				await _shot("14b-cashed-long")
 
 	# Each boss a few seconds in.
 	for f in Tune.FLOORS:

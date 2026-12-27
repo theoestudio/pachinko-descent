@@ -85,7 +85,9 @@ var _reroll: Button
 var _end_title: Label
 var _end_sub: Label
 var _end_stats: Label
-var _end_grid: HBoxContainer
+var _end_grid: HFlowContainer
+var _end_scroll: ScrollContainer
+var _end_content: VBoxContainer
 var _end_share: Button
 var _end_again: Button
 var _end_board: VBoxContainer
@@ -629,16 +631,26 @@ func _build_end() -> void:
 	v.add_child(_end_title)
 	_end_sub = _centered(Style.label("", 22, Style.INK, Look.sans_bold))
 	v.add_child(_end_sub)
-	_end_grid = HBoxContainer.new()
-	_end_grid.alignment = BoxContainer.ALIGNMENT_CENTER
-	_end_grid.add_theme_constant_override(&"separation", 6)
-	v.add_child(_end_grid)
+	_end_scroll = ScrollContainer.new()
+	_end_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_end_scroll.follow_focus = true
+	v.add_child(_end_scroll)
+	_end_content = VBoxContainer.new()
+	_end_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_end_content.add_theme_constant_override(&"separation", 12)
+	_end_scroll.add_child(_end_content)
+	_end_grid = HFlowContainer.new()
+	_end_grid.alignment = FlowContainer.ALIGNMENT_CENTER
+	_end_grid.add_theme_constant_override(&"h_separation", 6)
+	_end_grid.add_theme_constant_override(&"v_separation", 6)
+	_end_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_end_content.add_child(_end_grid)
 	_end_stats = _centered(Style.label("", 19, Style.MUTED))
-	v.add_child(_end_stats)
+	_end_content.add_child(_end_stats)
 	_end_board = VBoxContainer.new()
 	_end_board.add_theme_constant_override(&"separation", 2)
 	_end_board.visible = false
-	v.add_child(_end_board)
+	_end_content.add_child(_end_board)
 	v.add_child(_spacer(4))
 	_end_share = Style.button("Copy result", Look.GOLD, true)
 	_end_share.pressed.connect(func() -> void: share_pressed.emit())
@@ -684,6 +696,7 @@ func show_end(title: String, color: Color, sub: String, stats: String, nets: Arr
 		var g := games[0]
 		_end_more.text = ("Try %s on Steam  ›" if g.platform == "steam" else "Play %s free  ›") % g.title
 	_end.visible = true
+	_fit_end_scroll.call_deferred()
 
 
 ## The leaderboard under the result, once the site has replied (see Telemetry). `payout`
@@ -715,6 +728,7 @@ func show_board(board: Dictionary, payout: int, waves: int, practice: bool) -> v
 	if foot != "":
 		_end_board.add_child(_centered(Style.label(foot.strip_edges(), 16, Style.MUTED)))
 	_end_board.visible = true
+	_fit_end_scroll.call_deferred()
 
 
 func _board_line(r: Dictionary) -> HBoxContainer:
@@ -966,6 +980,15 @@ func fetch_games() -> void:
 
 # --- sizing ----------------------------------------------------------------------
 
+func _fit_end_scroll() -> void:
+	if _end_scroll == null:
+		return
+	var size := get_viewport().get_visible_rect().size
+	var w := minf(size.x - 40.0, 640.0)
+	var content_h := _end_content.get_combined_minimum_size().y
+	_end_scroll.custom_minimum_size = Vector2(w - 60.0, minf(content_h, maxf(160.0, size.y - 460.0)))
+
+
 func _on_resized() -> void:
 	var size := get_viewport().get_visible_rect().size
 	var w := minf(size.x - 40.0, 640.0)
@@ -975,3 +998,4 @@ func _on_resized() -> void:
 	_rules_text.custom_minimum_size.x = w - 60.0
 	_more_scroll.custom_minimum_size = Vector2(w - 60.0, minf(size.y * 0.62, 900.0))
 	_records_scroll.custom_minimum_size = Vector2(w - 60.0, minf(size.y * 0.62, 900.0))
+	_fit_end_scroll.call_deferred()
