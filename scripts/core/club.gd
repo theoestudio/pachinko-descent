@@ -54,7 +54,7 @@ static func next_tier(comps: int) -> int:
 
 static func run_comps(s: Sim) -> int:
 	var c := COMPS_PER_FLOOR * (s.floor_number() - 1) + s.payout() / COMPS_PER_BALLS
-	if s.broke_house() and s.phase == Sim.Phase.CASHED:
+	if s.phase == Sim.Phase.CASHED and (s.broke_house() or s.wave > Tune.VAULT_WAVE):
 		c += COMPS_BROKE
 	return c
 

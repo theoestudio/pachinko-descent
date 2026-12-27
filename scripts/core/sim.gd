@@ -423,7 +423,8 @@ func insurance_ready() -> bool:
 
 
 func pierce_primed() -> bool:
-	return level(&"piercing_tips") > 0 and (_volleys + 1) % Fixtures.PIERCE_EVERY == 0
+	return (level(&"piercing_tips") > 0 and (_volleys + 1) % Fixtures.PIERCE_EVERY == 0) \
+		or (launcher == &"lancer" and (_volleys + 1) % Club.LANCER_EVERY == 0)
 
 
 func cash_out() -> void:
@@ -467,12 +468,13 @@ func alive_count() -> int:
 
 
 func tray_half() -> float:
-	var half := Tune.TRAY_HALF + Fixtures.WIDE_CUP * level(&"wide_cup")
+	var bonus := Fixtures.WIDE_CUP * level(&"wide_cup")
+	var half := Tune.TRAY_HALF + bonus
 	if launcher == &"twin":
 		half *= Club.TWIN_CUP
 	elif launcher == &"lancer":
 		half *= Club.LANCER_CUP
-	return maxf(half, Tune.TRAY_HALF_MAGNET) if magnet_t > 0.0 or launcher == &"magnet" else half
+	return maxf(half, Tune.TRAY_HALF_MAGNET + bonus) if magnet_t > 0.0 or launcher == &"magnet" else half
 
 
 func march_speed() -> float:

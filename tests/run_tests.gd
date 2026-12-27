@@ -577,6 +577,53 @@ func _club() -> void:
 	for i in 50:
 		gaps += b._saucer_gap(b._rng)
 	check(gaps / 50.0 < (Tune.SAUCER_GAP.x + Tune.SAUCER_GAP.y) / 2.0 * 0.6, "saucer bait halves the gap")
+	# Twin busts empty at 1 ball when nothing is in play.
+	var tw := Sim.create(9)
+	tw.launcher = &"twin"
+	tw.tray = 1
+	tw.balls.clear()
+	tw.bolts.clear()
+	tw.holds = 0
+	tw.spin = {}
+	tw.fever_t = 0.0
+	tw.shots.clear()
+	tw._check_phase()
+	check(tw.phase == Sim.Phase.BUST and tw.bust_reason == "empty", "twin busts empty at 1 ball with nothing in play")
+	# After Hours cash-out still awards COMPS_BROKE.
+	var ah := Sim.create(9)
+	ah.start_wave(Tune.VAULT_WAVE + 1)
+	ah.tray = 500
+	ah.phase = Sim.Phase.SETTLED
+	ah.cash_out()
+	check(Club.run_comps(ah) == 5 * Club.COMPS_PER_FLOOR + 500 / Club.COMPS_PER_BALLS + Club.COMPS_BROKE, "After Hours cash-out still awards COMPS_BROKE")
+	# Wide cup stacks on top of Magnet cup.
+	var mw := Sim.create(9)
+	mw.launcher = &"magnet"
+	mw.fixtures[&"wide_cup"] = 1
+	check(mw.tray_half() == Tune.TRAY_HALF_MAGNET + Fixtures.WIDE_CUP, "wide cup adds width on Magnet launcher")
+	# Lancer exposes pierce_primed() before its fourth volley.
+	var lp := Sim.create(9)
+	lp.launcher = &"lancer"
+	lp._volleys = 0
+	var not_primed := not lp.pierce_primed()
+	lp._volleys = Club.LANCER_EVERY - 1
+	check(not_primed and lp.pierce_primed(), "lancer exposes pierce_primed() before every fourth volley")
+	# Hot rail banks a spin on gold balls in non-START pockets, without double-banking START.
+	var hr := Sim.create(9)
+	hr.fixtures[&"hot_rail"] = 1
+	var side_pk: Dictionary = hr.board.pockets[1]
+	var gball := Sim.Ball.new()
+	gball.gold = true
+	gball.pos = Vector2(side_pk.pos.x, side_pk.pos.y + 1.0)
+	gball.vel = Vector2(0, 120.0)
+	check(hr._pocketed(gball, Vector2(side_pk.pos.x, side_pk.pos.y - 2.0)) and hr.holds == 1, "hot rail banks a spin on gold ball in non-START pocket")
+	var start_pk: Dictionary = hr.board.pockets[0]
+	var gball2 := Sim.Ball.new()
+	gball2.gold = true
+	gball2.pos = Vector2(start_pk.pos.x, start_pk.pos.y + 1.0)
+	gball2.vel = Vector2(0, 120.0)
+	hr.holds = 0
+	check(hr._pocketed(gball2, Vector2(start_pk.pos.x, start_pk.pos.y - 2.0)) and hr.holds == 1, "hot rail does not double-bank START pocket")
 
 
 ## A Sim whose House is one live piece of `kind`, in the grid's bottom row middle.
