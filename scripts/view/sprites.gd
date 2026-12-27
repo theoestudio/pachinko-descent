@@ -629,8 +629,8 @@ static func _big_pips(ci: CanvasItem, c: Vector2, n: int, d: float) -> void:
 ## The boss's name and health bar across the top of the board.
 static func boss_bar(ci: CanvasItem, s: Sim) -> void:
 	var b := s.boss
-	var r := Rect2(Tune.LEFT + 60, 118, Tune.RIGHT - Tune.LEFT - 120, 10)
-	Look.text(ci, Vector2(Tune.W / 2.0, 112), Bosses.name_of(b.id).to_upper(), 16, Look.PINK, Look.sans_bold)
+	var r := Rect2(Tune.LEFT + 60, 150, Tune.RIGHT - Tune.LEFT - 120, 10)
+	Look.text(ci, Vector2(Tune.W / 2.0, 144), Bosses.name_of(b.id).to_upper(), 16, Look.PINK, Look.sans_bold)
 	Look.rounded(ci, r.grow(3.0), 6, Color(0.05, 0.03, 0.08, 0.92))
 	var hurt := clampf(1.0 - b.hit_t / 0.25, 0.0, 1.0)
 	var fill := Rect2(r.position, Vector2(r.size.x * float(b.hp) / b.max_hp, r.size.y))

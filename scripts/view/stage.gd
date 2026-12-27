@@ -898,11 +898,12 @@ func _draw_hud() -> void:
 	ci.draw_string(Look.display, Vector2(Tune.LEFT + 34, 66), str(shown), HORIZONTAL_ALIGNMENT_LEFT, -1, 44 if big else 40, tc)
 	ci.draw_string(Look.sans_bold, Vector2(Tune.LEFT + 36, 86), "BALLS", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Look.MUTED)
 	var is_guard := Floors.is_guard(s.wave)
+	var after_hours := s.floor_number() > Tune.FLOORS
 	var head := "FLOOR %d · %s" % [s.floor_number(), "GUARD" if is_guard else "WAVE %d" % s.wave_in_floor()]
-	if s.floor_number() > Tune.FLOORS:
+	if after_hours:
 		head = "AFTER HOURS · WAVE %d" % s.wave
 	var head_col: Color = Look.PINK if is_guard else Look.GOLD
-	Look.text(ci, Vector2(Tune.W / 2.0, 58), head, 24, head_col)
+	Look.text(ci, Vector2(Tune.W / 2.0, 58), head, 20 if after_hours else 24, head_col)
 	if is_guard:
 		ci.draw_line(Vector2(Tune.W * 0.5 - 92, 32), Vector2(Tune.W * 0.5 + 92, 32), Color(Look.GOLD, 0.72), 2.0, true)
 	Look.text(ci, Vector2(Tune.W / 2.0, 80), "%s · clear bonus +%d" % [Floors.floor_name(s.floor_number()).to_lower(), s.clear_bonus_at(s.wave)], 14, Look.MUTED, Look.sans)
@@ -913,23 +914,27 @@ func _draw_hud() -> void:
 	var x := Tune.RIGHT - 130.0
 	var powers := []
 	if s.fever_t > 0.0:
-		powers.append(["FEVER", s.fever_t / s.fever_len(), Look.PINK])
+		powers.append(["FEVER", clampf(s.fever_t / s.fever_len(), 0.0, 1.0), Look.PINK])
 	if s.spread_t > 0.0:
-		powers.append(["SPREAD", s.spread_t / s.power_len(), Look.RED])
+		powers.append(["SPREAD", clampf(s.spread_t / s.power_len(), 0.0, 1.0), Look.RED])
 	if s.pierce_t > 0.0:
-		powers.append(["PIERCE", s.pierce_t / s.power_len(), Look.PINK])
+		powers.append(["PIERCE", clampf(s.pierce_t / s.power_len(), 0.0, 1.0), Look.PINK])
 	if s.magnet_t > 0.0:
-		powers.append(["WIDE", s.magnet_t / s.power_len(), Look.CYAN])
+		powers.append(["WIDE", clampf(s.magnet_t / s.power_len(), 0.0, 1.0), Look.CYAN])
 	if s.shield:
 		powers.append(["SHIELD", 1.0, Look.GOLD])
 	if s.insurance_ready():
 		powers.append(["INSURED", 1.0, Look.GOLD])
-	var y := 34.0
+	var compact := powers.size() > 3
+	var y := 22.0 if compact else 28.0
+	var step := 12.0 if compact else 19.0
+	var fsz := 11 if compact else 13
+	var bar_h := 6.0 if compact else 8.0
 	for p in powers:
-		ci.draw_string(Look.display, Vector2(x - 120, y + 12), p[0], HORIZONTAL_ALIGNMENT_RIGHT, 160, 13, p[2])
-		ci.draw_rect(Rect2(x + 46, y + 2, 26, 8), Color(p[2], 0.2))
-		ci.draw_rect(Rect2(x + 46, y + 2, 26 * p[1], 8), p[2])
-		y += 18.0
+		ci.draw_string(Look.display, Vector2(x - 120, y + fsz - 1), p[0], HORIZONTAL_ALIGNMENT_RIGHT, 160, fsz, p[2])
+		ci.draw_rect(Rect2(x + 46, y + 2, 26, bar_h), Color(p[2], 0.2))
+		ci.draw_rect(Rect2(x + 46, y + 2, 26 * p[1], bar_h), p[2])
+		y += step
 	_draw_fixture_rack(ci, s)
 	if _elev_t > 0.0:
 		_draw_elevator(ci)
