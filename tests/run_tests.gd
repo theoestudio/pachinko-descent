@@ -990,7 +990,8 @@ func _profile() -> void:
 	check(p.daily_streak(12) == 1 and p.daily_streak(13) == 1, "daily streak counts consecutive cash-outs and falls back to yesterday")
 	check(p.record_daily(13, {payout = 300, waves = 6, outcome = "cashed", floor = 2}), "streak extends across days")
 	check(p.daily_streak(13) == 2 and p.daily_totals() == {played = 4, cashed = 3, best = 300}, "daily totals and streak match")
-	check(p.record_challenges([&"card_shark", &"card_shark", &"not_real"], 13) == [&"card_shark"], "challenges deduplicate and ignore unknown ids")
+	var ch_ids: Array[StringName] = [&"card_shark", &"card_shark", &"not_real"]
+	check(p.record_challenges(ch_ids, 13) == [&"card_shark"], "challenges deduplicate and ignore unknown ids")
 	check(p.comps == Challenges.comps_of(&"card_shark"), "challenge awards comps once")
 	p.add_comps(75)
 	check(p.arcade_launcher() == &"classic", "locked launcher falls back to classic")

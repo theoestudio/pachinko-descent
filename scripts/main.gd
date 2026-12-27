@@ -203,12 +203,14 @@ func _notification(what: int) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	var is_key := event is InputEventKey and event.pressed and not event.echo
-	var is_joy := event is InputEventJoypadButton and event.pressed and not event.echo
+	var is_key := event is InputEventKey
+	var is_joy := event is InputEventJoypadButton
 	if not is_key and not is_joy:
 		return
-	var key: Key = event.keycode if is_key else KEY_NONE
-	var joy: JoyButton = event.button_index if is_joy else JOY_BUTTON_INVALID
+	if not event.is_pressed() or event.is_echo():
+		return
+	var key: Key = (event as InputEventKey).keycode if is_key else KEY_NONE
+	var joy: JoyButton = (event as InputEventJoypadButton).button_index if is_joy else JOY_BUTTON_INVALID
 	var cancel := key == KEY_ESCAPE or joy == JOY_BUTTON_B
 	var pause_btn := key == KEY_P or joy == JOY_BUTTON_START
 	if mode == Mode.MENU:
