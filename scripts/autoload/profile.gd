@@ -21,18 +21,32 @@ var comps := 0
 ## The arcade launcher picked on the menu (Club.LAUNCHERS).
 var launcher := &"classic"
 
+var path := PATH
 var _cfg := ConfigFile.new()
 
 
 func _ready() -> void:
-	if _cfg.load(PATH) != OK:
+	load_file()
+
+
+func load_file() -> void:
+	_cfg = ConfigFile.new()
+	if _cfg.load(path) != OK:
 		return
 	sound = _cfg.get_value("settings", "sound", true)
 	music = _cfg.get_value("settings", "music", true)
 	seen_rules = _cfg.get_value("settings", "seen_rules", false)
 	arcade.merge(_cfg.get_value("record", "arcade", {}), true)
-	daily = _cfg.get_value("record", "daily", {})
-	challenges = _cfg.get_value("record", "challenges", {})
+	var raw_daily: Variant = _cfg.get_value("record", "daily", {})
+	daily = {}
+	if raw_daily is Dictionary:
+		for k in raw_daily:
+			daily[int(k)] = raw_daily[k]
+	var raw_ch: Variant = _cfg.get_value("record", "challenges", {})
+	challenges = {}
+	if raw_ch is Dictionary:
+		for k in raw_ch:
+			challenges[StringName(k)] = int(raw_ch[k])
 	comps = _cfg.get_value("record", "comps", 0)
 	launcher = StringName(_cfg.get_value("settings", "launcher", "classic"))
 
@@ -46,7 +60,7 @@ func save() -> void:
 	_cfg.set_value("record", "challenges", challenges)
 	_cfg.set_value("record", "comps", comps)
 	_cfg.set_value("settings", "launcher", String(launcher))
-	var err := _cfg.save(PATH)
+	var err := _cfg.save(path)
 	if err != OK:
 		push_error("could not save profile: %s" % error_string(err))
 	changed.emit()

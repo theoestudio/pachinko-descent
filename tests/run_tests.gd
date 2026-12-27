@@ -22,6 +22,7 @@ func _init() -> void:
 	_cashier()
 	_challenges()
 	_club()
+	_profile()
 	_daily()
 	_telemetry()
 	_more_games()
@@ -967,6 +968,49 @@ func _cashier() -> void:
 		if r.triple and r.symbols[0] == Reels.Sym.SEVEN:
 			fevers += 1
 	check(absf(fevers / 20000.0 - 0.14) < 0.01, "loaded reels raise the fever odds (%.3f)" % (fevers / 20000.0))
+
+
+func _profile() -> void:
+	var script := preload("res://scripts/autoload/profile.gd")
+	var tmp := "/tmp/pachinko-profile-test-%d.cfg" % OS.get_process_id()
+	if FileAccess.file_exists(tmp):
+		DirAccess.remove_absolute(tmp)
+	var p: Node = script.new()
+	p.path = tmp
+	p.sound = false
+	p.music = false
+	p.seen_rules = true
+	check(p.record_arcade(180, 4, true), "first arcade payout sets a new best")
+	check(not p.record_arcade(0, 6, false), "lower arcade bust does not set a new best")
+	check(p.arcade.runs == 2 and p.arcade.cashed == 1 and p.arcade.best == 180 and p.arcade.best_wave == 6, "arcade stats track runs, cash-outs and peaks")
+	check(p.record_daily(10, {payout = 120, waves = 3, outcome = "cashed", floor = 1}), "first daily attempt counts")
+	check(not p.record_daily(10, {payout = 999, waves = 20, outcome = "cashed", floor = 5}), "second daily attempt is ignored")
+	check(p.record_daily(11, {payout = 0, waves = 1, outcome = "invaded", floor = 1}), "bust daily records")
+	check(p.record_daily(12, {payout = 250, waves = 5, outcome = "cashed", floor = 2}), "later cash-out daily records")
+	check(p.daily_streak(12) == 1 and p.daily_streak(13) == 1, "daily streak counts consecutive cash-outs and falls back to yesterday")
+	check(p.record_daily(13, {payout = 300, waves = 6, outcome = "cashed", floor = 2}), "streak extends across days")
+	check(p.daily_streak(13) == 2 and p.daily_totals() == {played = 4, cashed = 3, best = 300}, "daily totals and streak match")
+	check(p.record_challenges([&"card_shark", &"card_shark", &"not_real"], 13) == [&"card_shark"], "challenges deduplicate and ignore unknown ids")
+	check(p.comps == Challenges.comps_of(&"card_shark"), "challenge awards comps once")
+	p.add_comps(75)
+	check(p.arcade_launcher() == &"classic", "locked launcher falls back to classic")
+	p.launcher = &"lancer"
+	check(p.arcade_launcher() == &"classic", "unearned lancer falls back to classic")
+	p.next_launcher()
+	check(p.arcade_launcher() == &"twin", "next_launcher cycles unlocked launchers")
+	p.save()
+	p.free()
+	var reloaded: Node = script.new()
+	reloaded.path = tmp
+	reloaded.load_file()
+	check(not reloaded.sound and not reloaded.music and reloaded.seen_rules, "settings survive save/load round-trip")
+	check(reloaded.arcade.runs == 2 and reloaded.arcade.best == 180 and reloaded.arcade.best_wave == 6, "arcade record survives round-trip")
+	check(reloaded.daily.has(10) and int(reloaded.daily[10].payout) == 120 and reloaded.daily[10].outcome == "cashed", "daily int keys survive round-trip")
+	check(reloaded.challenges.has(&"card_shark") and int(reloaded.challenges[&"card_shark"]) == 13, "challenge StringName keys survive round-trip")
+	check(reloaded.comps == Challenges.comps_of(&"card_shark") + 75 and reloaded.arcade_launcher() == &"twin", "comps and launcher survive round-trip")
+	reloaded.free()
+	if FileAccess.file_exists(tmp):
+		DirAccess.remove_absolute(tmp)
 
 
 func _daily() -> void:
