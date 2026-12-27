@@ -81,15 +81,25 @@ static func label(text: String, size := 22, color := INK, font: Font = null) -> 
 static func button(text: String, tone := Look.CYAN, filled := false) -> Button:
 	var b := Button.new()
 	b.text = text
-	b.focus_mode = Control.FOCUS_NONE
+	b.focus_mode = Control.FOCUS_ALL
 	for state in [&"normal", &"hover", &"pressed", &"disabled"]:
 		var box := _button_box(state, tone)
 		if filled:
 			box.bg_color = tone.darkened(0.15 if state == &"hover" else (0.45 if state == &"pressed" else 0.3))
 		b.add_theme_stylebox_override(state, box)
+	var focus := StyleBoxFlat.new()
+	focus.bg_color = Color(0, 0, 0, 0)
+	focus.border_color = Color(tone.lightened(0.35), 0.95)
+	focus.set_border_width_all(3)
+	focus.set_corner_radius_all(13)
+	focus.shadow_color = Color(tone, 0.45)
+	focus.shadow_size = 8
+	b.add_theme_stylebox_override(&"focus", focus)
 	if filled:
 		b.add_theme_color_override(&"font_color", Color(0.04, 0.02, 0.08))
 		b.add_theme_color_override(&"font_hover_color", Color(0.02, 0.01, 0.05))
 		b.add_theme_color_override(&"font_pressed_color", Color(0.02, 0.01, 0.05))
-	b.mouse_entered.connect(func() -> void: Sfx.play(&"select", 1.4, -14.0))
+	b.mouse_entered.connect(func() -> void:
+		if not b.disabled:
+			Sfx.play(&"select", 1.4, -14.0))
 	return b

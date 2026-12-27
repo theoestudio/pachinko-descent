@@ -92,12 +92,16 @@ var _end_share: Button
 var _end_again: Button
 var _end_board: VBoxContainer
 
+var _pause_resume: Button
+var _more_back: Button
+var _records_back: Button
 var _rules_page := 0
 var _rules_title: Label
 var _rules_text: Label
 var _rules_art: RulesArt
 var _rules_next: Button
 var _rules_prev: Button
+var _rules_skip: Button
 var _panels: Array[Control] = []
 
 
@@ -300,6 +304,7 @@ func show_menu() -> void:
 		_arcade_status.text += "\n%s launcher: %s." % [l.name, l.text.to_lower()]
 	_sync_toggles()
 	_menu.visible = true
+	_focus_control(_daily_button)
 
 
 ## The Arcade card's launcher pick: the launcher and what it does, or which tier
@@ -324,6 +329,19 @@ static func _hm(secs: int) -> String:
 
 func show_game() -> void:
 	_hide_all()
+	release_focus()
+
+
+func _focus_control(c: Control) -> void:
+	(func() -> void:
+		if is_instance_valid(c) and c.is_visible_in_tree() and not (c is BaseButton and (c as BaseButton).disabled):
+			c.grab_focus()).call_deferred()
+
+
+func release_focus() -> void:
+	var fo := get_viewport().gui_get_focus_owner()
+	if fo:
+		fo.release_focus()
 
 
 func _hide_all() -> void:
@@ -390,6 +408,7 @@ func _build_pause() -> void:
 	var resume := Style.button("Resume", Look.CYAN, true)
 	resume.pressed.connect(func() -> void: resume_pressed.emit())
 	v.add_child(resume)
+	_pause_resume = resume
 	var how := Style.button("How to play")
 	how.pressed.connect(show_rules)
 	v.add_child(how)
@@ -411,6 +430,10 @@ func _build_pause() -> void:
 func show_pause(on: bool) -> void:
 	_sync_toggles()
 	_pause.visible = on
+	if on:
+		_focus_control(_pause_resume)
+	else:
+		release_focus()
 
 
 func is_paused_shown() -> bool:
@@ -612,10 +635,12 @@ func show_between(s: Sim) -> void:
 	_ride.visible = s.can_ride()
 	_show_cashier(s)
 	_between.visible = true
+	_focus_control(_cash)
 
 
 func hide_between() -> void:
 	_between.visible = false
+	release_focus()
 
 
 func is_between_shown() -> bool:
@@ -696,6 +721,7 @@ func show_end(title: String, color: Color, sub: String, stats: String, nets: Arr
 		var g := games[0]
 		_end_more.text = ("Try %s on Steam  ›" if g.platform == "steam" else "Play %s free  ›") % g.title
 	_end.visible = true
+	_focus_control(_end_again)
 	_fit_end_scroll.call_deferred()
 
 
@@ -775,6 +801,9 @@ func _build_rules() -> void:
 	_rules_prev = Style.button("Back")
 	_rules_prev.pressed.connect(func() -> void: _rules_show(_rules_page - 1))
 	row.add_child(_rules_prev)
+	_rules_skip = Style.button("Skip")
+	_rules_skip.pressed.connect(hide_rules)
+	row.add_child(_rules_skip)
 	_rules_next = Style.button("Next", Look.CYAN, true)
 	_rules_next.pressed.connect(func() -> void:
 		if _rules_page >= RULE_PAGES.size() - 1:
@@ -787,12 +816,19 @@ func _build_rules() -> void:
 func show_rules() -> void:
 	_rules_show(0)
 	_rules.visible = true
+	_focus_control(_rules_next)
 
 
 func hide_rules() -> void:
 	_rules.visible = false
 	Profile.seen_rules = true
 	Profile.save()
+	if _menu.visible:
+		_focus_control(_daily_button)
+	elif _pause.visible:
+		_focus_control(_pause_resume)
+	else:
+		release_focus()
 	rules_closed.emit()
 
 
@@ -807,6 +843,8 @@ func _rules_show(page: int) -> void:
 	_rules_art.page = _rules_page
 	_rules_art.queue_redraw()
 	_rules_prev.disabled = _rules_page == 0
+	_rules_skip.visible = _rules_page < RULE_PAGES.size() - 1
+	_rules_skip.text = "Close" if Profile.seen_rules else "Skip"
 	_rules_next.text = "Done" if _rules_page == RULE_PAGES.size() - 1 else "Next  %d/%d" % [_rules_page + 1, RULE_PAGES.size()]
 
 
@@ -827,6 +865,7 @@ func _build_more() -> void:
 	var back := Style.button("Back", Look.CYAN, true)
 	back.pressed.connect(show_menu_panel)
 	v.add_child(back)
+	_more_back = back
 
 
 func show_more() -> void:
@@ -847,6 +886,7 @@ func show_more() -> void:
 	_menu.visible = false
 	_more.visible = true
 	_more_scroll.scroll_vertical = 0
+	_focus_control(_more_back)
 
 
 ## Back from the list to the title menu.
@@ -854,6 +894,7 @@ func show_menu_panel() -> void:
 	_more.visible = false
 	_records.visible = false
 	_menu.visible = true
+	_focus_control(_daily_button)
 
 
 # --- challenges and records ---------------------------------------------------------
@@ -913,6 +954,7 @@ func _build_records() -> void:
 	var back := Style.button("Back", Look.GOLD, true)
 	back.pressed.connect(show_menu_panel)
 	v.add_child(back)
+	_records_back = back
 
 
 func show_records() -> void:
@@ -956,10 +998,15 @@ func show_records() -> void:
 	_menu.visible = false
 	_records.visible = true
 	_records_scroll.scroll_vertical = 0
+	_focus_control(_records_back)
 
 
 func is_more_shown() -> bool:
 	return _more.visible
+
+
+func is_records_shown() -> bool:
+	return _records.visible
 
 
 ## Fetches the blog's games list; the bundled copy stays if it fails.

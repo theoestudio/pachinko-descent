@@ -203,10 +203,20 @@ func _notification(what: int) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not (event is InputEventKey and event.pressed and not event.echo):
+	var is_key := event is InputEventKey and event.pressed and not event.echo
+	var is_joy := event is InputEventJoypadButton and event.pressed and not event.echo
+	if not is_key and not is_joy:
 		return
-	var key: Key = event.keycode
+	var key: Key = event.keycode if is_key else KEY_NONE
+	var joy: JoyButton = event.button_index if is_joy else JOY_BUTTON_INVALID
+	var cancel := key == KEY_ESCAPE or joy == JOY_BUTTON_B
+	var pause_btn := key == KEY_P or joy == JOY_BUTTON_START
 	if mode == Mode.MENU:
+		if cancel:
+			if ui.is_rules_shown():
+				ui.hide_rules()
+			elif ui.is_more_shown() or ui.is_records_shown():
+				ui.show_menu_panel()
 		return
 	if ui.is_between_shown():
 		if key == KEY_C:
@@ -218,7 +228,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif key == KEY_X:
 			_reroll()
 		return
-	if key == KEY_ESCAPE or key == KEY_P:
+	if cancel:
+		if ui.is_rules_shown():
+			ui.hide_rules()
+		elif paused:
+			set_paused(false)
+		elif key == KEY_ESCAPE:
+			set_paused(true)
+	elif pause_btn:
 		if ui.is_rules_shown():
 			ui.hide_rules()
 		else:
