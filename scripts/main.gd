@@ -309,7 +309,7 @@ func _demo_step(delta: float) -> void:
 
 
 func _ride() -> void:
-	if sim.phase != Sim.Phase.SETTLED:
+	if not sim.can_ride():
 		return
 	Sfx.play(&"start")
 	ui.hide_between()

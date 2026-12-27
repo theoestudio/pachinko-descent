@@ -850,9 +850,33 @@ func _cashier() -> void:
 	e.offers = [Fixtures.ORDER[Fixtures.SLOTS], Fixtures.ORDER[0]]
 	check(not e.can_buy(0), "six slots at most")
 	check(e.can_buy(1) == (Fixtures.ALL[Fixtures.ORDER[0]].stacks > 1), "an owned fixture still stacks")
-	# The daily's last wave and a closed House open no cashier.
+	# The daily's last wave and a closed House open no cashier and ignore shop inputs.
 	var f := _settled(5, Tune.MAX_WAVE, 500)
-	check(f.offers.is_empty(), "no cashier when there is no next wave")
+	f.offers = [Fixtures.ORDER[0]]
+	f.fixtures[Fixtures.ORDER[1]] = 1
+	f.paid[Fixtures.ORDER[1]] = 40
+	check(not f.can_ride() and not f.buy(0) and not f.reroll() and not f.sell(Fixtures.ORDER[1]) and f.tray == 500, "no cashier actions on Arcade wave 30")
+	var dv := Daily.create(5)
+	dv.start_wave(Tune.VAULT_WAVE)
+	for inv in dv.invaders:
+		inv.alive = false
+	dv.boss = null
+	var dv_guard := 0
+	while dv.phase != Sim.Phase.SETTLED and dv_guard < 2000:
+		dv.step(0.0, NAN, false)
+		dv_guard += 1
+	dv.tray = 500
+	dv.offers = [Fixtures.ORDER[0]]
+	dv.fixtures[Fixtures.ORDER[1]] = 1
+	dv.paid[Fixtures.ORDER[1]] = 40
+	check(not dv.can_ride() and not dv.buy(0) and not dv.reroll() and not dv.sell(Fixtures.ORDER[1]) and dv.tray == 500, "no cashier actions on Daily wave 20")
+	# Buying and rerolling always leave at least one shot in the tray.
+	var zb := _settled(5, 2, 10)
+	zb.offers = [&"bent_nail"]
+	zb.tray = zb.price(&"bent_nail")
+	check(not zb.can_buy(0) and not zb.buy(0), "cannot buy down to zero balls")
+	zb.tray = zb.reroll_price()
+	check(not zb.can_reroll() and not zb.reroll(), "cannot reroll down to zero balls")
 	# Effects.
 	var g := Sim.create(5)
 	g.fixtures = {&"twin_barrel": 1, &"quick_reload": 1}
@@ -933,6 +957,15 @@ func _telemetry() -> void:
 	for k in ROW_KEYS:
 		if k not in ["mode", "outcome", "official"]:
 			check(row[k] is int and row[k] >= 0, "%s is a non-negative integer" % k)
+	# Selling above peak and cashing out before the next step keeps payout <= peak and >= 1.
+	var sp := _settled(5, 2, 100)
+	sp.fixtures[&"comps"] = 1
+	sp.paid[&"comps"] = 100
+	sp.stats.peak = sp.tray
+	check(sp.sell(&"comps"), "sell succeeds before cash-out")
+	sp.cash_out()
+	var sp_row: Dictionary = tel.row("arcade", sp, true)
+	check(sp_row.payout >= 1 and sp_row.payout <= sp_row.peak, "sell then cash-out keeps 1 <= payout <= peak (%d / %d)" % [sp_row.payout, sp_row.peak])
 	_board_rows()
 
 

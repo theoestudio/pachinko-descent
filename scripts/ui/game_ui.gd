@@ -272,7 +272,7 @@ func show_menu() -> void:
 	var streak := Profile.daily_streak(n)
 	if Profile.has_daily(n):
 		var r: Dictionary = Profile.daily[n]
-		var res := "cashed out %d" % int(r.payout) if int(r.payout) > 0 else "bust on wave %d" % (int(r.waves) + 1)
+		var res := "cashed out %d" % int(r.payout) if Profile.is_cashed(r) else "bust on wave %d" % (int(r.waves) + 1)
 		_daily_status.text = "Today: %s. Next run in %s." % [res, _hm(Daily.seconds_until_next())]
 		_daily_button.text = "Practice today's run"
 	else:
@@ -571,7 +571,7 @@ func _show_cashier(s: Sim) -> void:
 		b.pressed.connect(func() -> void: sell_pressed.emit(id))
 		_owned.add_child(b)
 	_reroll.text = "Reroll %d" % s.reroll_price()
-	_reroll.disabled = s.reroll_price() > s.tray
+	_reroll.disabled = not s.can_reroll()
 
 
 func show_between(s: Sim) -> void:
@@ -849,7 +849,7 @@ func show_menu_panel() -> void:
 static func daily_lamp(d: Dictionary) -> Color:
 	if not d.played:
 		return Color(Style.FAINT, 0.18)
-	return Look.GOLD if d.payout > 0 else Look.RED
+	return Look.GOLD if Profile.is_cashed(d) else Look.RED
 
 
 func _fill_strip(today: int) -> void:
@@ -875,10 +875,11 @@ func _fill_strip(today: int) -> void:
 static func _history_line(d: Dictionary) -> String:
 	if not d.played:
 		return "#%d · not played" % d.number
-	var res := "cashed out %d" % d.payout if d.payout > 0 else ("bust" if d.outcome != "empty" else "ran dry")
+	var cashed := Profile.is_cashed(d)
+	var res := "cashed out %d" % d.payout if cashed else ("bust" if d.outcome != "empty" else "ran dry")
 	var where := ""
 	if d.floor > 0:
-		where = " · %s" % ("broke the Vault" if d.payout > 0 and d.waves >= Tune.VAULT_WAVE else Floors.in_sentence(d.floor))
+		where = " · %s" % ("broke the Vault" if cashed and d.waves >= Tune.VAULT_WAVE else Floors.in_sentence(d.floor))
 	return "#%d · %s%s" % [d.number, res, where]
 
 

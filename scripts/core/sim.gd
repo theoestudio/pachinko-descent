@@ -317,13 +317,22 @@ func sell_price(id: StringName) -> int:
 	return int(paid.get(id, 0) * Fixtures.SELL_SHARE)
 
 
-## Whether offer `i` can be bought now: settled, on sale, affordable, a slot free
-## (or already owned and not maxed).
+func shot_cost() -> int:
+	return Tune.SHOT_COST * (2 if launcher == &"twin" else 1)
+
+
+func can_reroll() -> bool:
+	return can_ride() and tray - reroll_price() >= shot_cost()
+
+
+## Whether offer `i` can be bought now: settled with a next wave, on sale,
+## affordable without leaving less than a shot, a slot free (or already owned
+## and not maxed).
 func can_buy(i: int) -> bool:
-	if phase != Phase.SETTLED or i < 0 or i >= offers.size() or offers[i] == &"":
+	if not can_ride() or i < 0 or i >= offers.size() or offers[i] == &"":
 		return false
 	var id := offers[i]
-	if level(id) >= Fixtures.ALL[id].stacks or price(id) > tray:
+	if level(id) >= Fixtures.ALL[id].stacks or tray - price(id) < shot_cost():
 		return false
 	return fixtures.has(id) or fixtures.size() < Fixtures.SLOTS
 
@@ -345,10 +354,11 @@ func buy(i: int) -> bool:
 
 
 func sell(id: StringName) -> bool:
-	if phase != Phase.SETTLED or not fixtures.has(id):
+	if not can_ride() or not fixtures.has(id):
 		return false
 	var back := sell_price(id)
 	tray += back
+	stats.peak = maxi(stats.peak, tray)
 	fixtures.erase(id)
 	paid.erase(id)
 	_emit(&"sold", {id = id, back = back})
@@ -356,7 +366,7 @@ func sell(id: StringName) -> bool:
 
 
 func reroll() -> bool:
-	if phase != Phase.SETTLED or reroll_price() > tray:
+	if not can_reroll():
 		return false
 	var cost := reroll_price()
 	tray -= cost
@@ -552,7 +562,7 @@ func _fire() -> void:
 		limit *= 3
 	if cool > 0.0 or bolts.size() >= limit:
 		return
-	var cost := Tune.SHOT_COST * (2 if twin else 1)
+	var cost := shot_cost()
 	if not fever and tray < cost:
 		if not _dry:
 			_dry = true
@@ -1278,7 +1288,7 @@ func _check_phase() -> void:
 					clear_bonus += tray
 					tray *= 2
 					_emit(&"broke_house", {bonus = clear_bonus})
-			elif tray < Tune.SHOT_COST and fever_t <= 0.0 and balls.is_empty() and bolts.is_empty() \
+			elif tray < shot_cost() and fever_t <= 0.0 and balls.is_empty() and bolts.is_empty() \
 					and holds == 0 and spin.is_empty():
 				phase = Phase.BUST
 				bust_reason = "empty"

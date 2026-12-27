@@ -77,11 +77,20 @@ func record_daily(number: int, result: Dictionary) -> bool:
 	return true
 
 
+## Whether a saved daily result was a cash-out rather than a bust. Older records
+## without an outcome field fall back to payout > 0.
+static func is_cashed(r: Dictionary) -> bool:
+	var outcome := str(r.get("outcome", ""))
+	if outcome != "":
+		return outcome == "cashed"
+	return int(r.get("payout", 0)) > 0
+
+
 ## Consecutive daily runs cashed out ending today (or yesterday, if today is unplayed).
 func daily_streak(today: int) -> int:
 	var n := today if daily.has(today) else today - 1
 	var streak := 0
-	while daily.has(n) and int(daily[n].payout) > 0:
+	while daily.has(n) and is_cashed(daily[n]):
 		streak += 1
 		n -= 1
 	return streak
@@ -92,9 +101,9 @@ func daily_totals() -> Dictionary:
 	var cashed := 0
 	var best := 0
 	for r: Dictionary in daily.values():
-		if int(r.payout) > 0:
+		if is_cashed(r):
 			cashed += 1
-		best = maxi(best, int(r.payout))
+		best = maxi(best, int(r.get("payout", 0)))
 	return {played = played, cashed = cashed, best = best}
 
 
