@@ -254,6 +254,8 @@ func release_pointer() -> void:
 
 func consume(events: Array[Dictionary]) -> void:
 	var loud := not demo
+	var boss_broke := events.any(func(ev: Dictionary) -> bool: return ev.kind == &"boss_break")
+	var kill_sfx := 0
 	for e in events:
 		match e.kind:
 			&"pin":
@@ -281,7 +283,8 @@ func consume(events: Array[Dictionary]) -> void:
 				_burst(e.pos, Color(0.95, 0.92, 0.84), 6, 140.0, 0.3)
 				shake(0.12)
 			&"kill":
-				if loud:
+				if loud and not boss_broke and kill_sfx < 2:
+					kill_sfx += 1
 					Sfx.play(&"kill", [1.0, 0.8, 1.2][Sim.BASE_KIND[e.type]] * _rng.randf_range(0.95, 1.05), -3.0)
 				var c: Color = Look.GOLD if e.gold else [Sprites.CHIP_COLORS[0], Color(0.95, 0.92, 0.84), Look.RED][Sim.BASE_KIND[e.type]]
 				_burst(e.pos, c, 12, 240.0, 0.45, 500.0)
@@ -316,6 +319,44 @@ func consume(events: Array[Dictionary]) -> void:
 				if loud:
 					Sfx.play(&"clash", 0.8, -10.0)
 				_burst(e.pos, Look.MUTED, 5, 120.0, 0.2)
+			&"glance":
+				if loud:
+					Sfx.play(&"clash", _rng.randf_range(1.1, 1.3), -9.0)
+				_burst(e.pos, Look.CYAN, 6, 150.0, 0.24)
+			&"bandit":
+				if e.won:
+					if loud:
+						Sfx.play(&"zap", 1.25, -8.0)
+						Sfx.play(&"reel", 1.2, -9.0)
+					_ring(e.pos, Look.RED, 42.0, 0.35)
+					_burst(e.pos, Look.GOLD, 10, 180.0, 0.35)
+				else:
+					_burst(e.pos, Look.MUTED, 3, 70.0, 0.16)
+			&"dive":
+				if loud:
+					Sfx.play(&"drop", 1.35, -10.0)
+				_ring(e.pos, Look.RED, 28.0, 0.28)
+			&"deal":
+				if loud:
+					Sfx.play(&"select", 1.15, -10.0)
+				if e.has("from"):
+					_burst(e.from, Look.PINK, 5, 110.0, 0.22)
+				_burst(e.pos, Look.PINK, 6, 130.0, 0.25)
+				_ring(e.pos, Look.PINK, 26.0, 0.25)
+			&"boss_roll":
+				if loud:
+					Sfx.play(&"reel", _rng.randf_range(0.85, 1.0), -7.0)
+				_ring(e.pos, Look.GOLD, 52.0, 0.35)
+			&"boss_spin":
+				if loud:
+					Sfx.play(&"spin", 0.9, -9.0)
+				_ring(e.pos, Look.MUTED, 56.0, 0.35)
+			&"boss_reels":
+				if loud:
+					Sfx.play(&"reach" if int(e.get("same", 1)) >= 3 else &"reel", 1.1, -6.0)
+				_ring(e.pos, Look.GOLD if int(e.get("same", 1)) >= 2 else Look.PINK, 68.0, 0.4)
+			&"reroll_die":
+				_ring(e.pos, Color(0.95, 0.92, 0.84), 22.0, 0.22)
 			&"boss_break":
 				if loud:
 					Sfx.play(&"jackpot")
