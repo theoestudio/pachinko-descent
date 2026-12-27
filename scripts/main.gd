@@ -77,6 +77,8 @@ func show_menu() -> void:
 	mode = Mode.MENU
 	paused = false
 	_finished = false
+	_fever_on = false
+	(sky.material as ShaderMaterial).set_shader_parameter(&"fever", 0.0)
 	_new_demo()
 	ui.show_menu()
 	Sfx.set_fever(false)
@@ -367,6 +369,7 @@ func _finish() -> void:
 		return
 	_finished = true
 	_fever_on = false
+	(sky.material as ShaderMaterial).set_shader_parameter(&"fever", 0.0)
 	Sfx.set_fever(false)
 	Sfx.music_for(&"lounge")
 	stage.release_pointer()

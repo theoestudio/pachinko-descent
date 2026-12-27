@@ -58,7 +58,7 @@ var _launcher_button: Button
 var _records_list: VBoxContainer
 var _records_scroll: ScrollContainer
 var _records_head: Label
-var _toggles := {}
+var _toggles := {"sound": [], "music": []}
 
 var _banner: Label
 var _banner_sub: Label
@@ -235,7 +235,7 @@ func _build_menu() -> void:
 			Profile.set(key, not Profile.get(key))
 			Profile.save()
 			_sync_toggles())
-		_toggles[key] = t
+		_toggles[key].append(t)
 		row.add_child(t)
 	_sync_toggles()
 	_records_button = Style.button("Challenges and records")
@@ -261,7 +261,9 @@ func _card(parent: Control, edge: Color) -> VBoxContainer:
 
 func _sync_toggles() -> void:
 	for key: String in _toggles:
-		_toggles[key].text = "%s %s" % [key.capitalize(), "on" if Profile.get(key) else "off"]
+		var text := "%s %s" % [key.capitalize(), "on" if Profile.get(key) else "off"]
+		for b: Button in _toggles[key]:
+			b.text = text
 
 
 func show_menu() -> void:
@@ -396,7 +398,7 @@ func _build_pause() -> void:
 			Profile.set(key, not Profile.get(key))
 			Profile.save()
 			_sync_toggles())
-		_toggles[key + "_p"] = t
+		_toggles[key].append(t)
 		row.add_child(t)
 	var quit := Style.button("Quit to menu", Look.PINK)
 	quit.pressed.connect(func() -> void: menu_pressed.emit())
@@ -406,8 +408,6 @@ func _build_pause() -> void:
 
 func show_pause(on: bool) -> void:
 	_sync_toggles()
-	for key in ["sound", "music"]:
-		_toggles[key + "_p"].text = "%s %s" % [key.capitalize(), "on" if Profile.get(key) else "off"]
 	_pause.visible = on
 
 
