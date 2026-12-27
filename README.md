@@ -1,6 +1,6 @@
 # Pachinko Descent
 
-A neon arcade shooter on a pachinko board. Play it at **[pachinko.twinspear.com](https://pachinko.twinspear.com)**.
+A neon arcade shooter on a pachinko board. Play it at **[pachinko.twinspear.com](https://pachinko.twinspear.com/?utm_source=github&utm_medium=profile&utm_campaign=readme)**.
 
 The House (a formation of living casino chips, dice and playing cards) marches down
 the board toward your launcher. Every one you break drops a steel ball through a
