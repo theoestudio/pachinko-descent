@@ -6,7 +6,7 @@
 # LOWPRIO_HERE=1 or `yard exec --here`.
 [remote]
 image = "docker/yard.Dockerfile"
-places = ["hoarfrost", "rime", "here"]
+places = ["hoarfrost", "spindrift", "whiteout", "rime", "here"]
 # Godot's import cache stays on each place between runs, so only changed
 # assets are reimported.
 caches = [".godot"]
