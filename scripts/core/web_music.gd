@@ -58,10 +58,13 @@ const JS := """(() => {
 			decks.push(d);
 		}
 	};
+	// A finger going down is not a gesture yet, only its lifting is, so the first play() after a
+	// touch is refused. The track waits, still live, and the next event of the same tap starts it.
 	const start = (d) => {
 		if (!unlocked || hidden) return;
-		d.blessed = true;
-		d.el.play().catch((e) => { if (e.name !== 'AbortError') d.lost(); });
+		d.el.play().then(() => { d.blessed = true; }, (e) => {
+			if (e.name !== 'AbortError' && e.name !== 'NotAllowedError') d.lost();
+		});
 	};
 	const unlock = () => {
 		setup();
@@ -69,10 +72,9 @@ const JS := """(() => {
 		if (!hidden && ctx.state !== 'running') ctx.resume();
 		for (const d of decks) {
 			if (d.live && d.el.paused) start(d);
-			else if (!d.blessed) {
-				d.blessed = true;
+			else if (!d.live && !d.blessed) {
 				d.el.src = SILENCE;
-				d.el.play().catch(() => {});
+				d.el.play().then(() => { d.blessed = true; }, () => {});
 			}
 		}
 	};
